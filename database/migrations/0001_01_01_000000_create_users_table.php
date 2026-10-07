@@ -14,9 +14,13 @@ return new class extends Migration {
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->rememberToken();
+            $table->string('phone_no')->unique()->nullable();
+            $table->string('ic_no')->unique()->nullable();
+            $table->string('about')->nullable();
+            $table->string('headline')->nullable();
+            $table->string('profile_image')->nullable();
+            $table->string('cover_image')->nullable();
             $table->timestamps();
         });
 
