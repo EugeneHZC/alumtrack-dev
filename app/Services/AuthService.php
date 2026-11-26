@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\User;
 use Exception;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 
 class AuthService
 {
@@ -21,6 +22,8 @@ class AuthService
         if (!$isPasswordCorrect) {
             throw new Exception('Invalid credentials.', Response::HTTP_UNAUTHORIZED);
         }
+
+        Auth::login($user);
 
         return $user;
     }
@@ -42,6 +45,8 @@ class AuthService
             'phone_no' => $data['phone_no'],
             'ic_no' => str_replace('-', '', $data['ic_no']),
         ]);
+
+        Auth::login($user);
 
         return $user;
     }

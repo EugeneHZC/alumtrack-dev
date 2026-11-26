@@ -13,6 +13,12 @@
         "Noto Color Emoji";
 }
 
+@layer utilities {
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 @layer components {
     .form-control {
         @apply block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:bg-gray-100 transition duration-400;
@@ -23,19 +29,23 @@
     }
 
     .input-group {
-        @apply mb-4;
+        @apply mb-4 flex-1;
     }
 
     .form-row {
-        @apply flex flex-row;
+        @apply flex flex-row mb-3 w-full gap-3 mx-0;
     }
 
     .btn {
-        @apply inline-flex items-center justify-center rounded-md border border-indigo-500 p-3 text-sm font-medium hover:bg-indigo-700 hover:text-white transition duration-400 cursor-pointer focus:outline-none w-[100%];
+        @apply inline-flex items-center justify-center rounded-md px-3 py-2 text-sm font-medium transition duration-400 cursor-pointer focus:outline-none w-[100%];
     }
 
     .btn-primary {
-        @apply bg-indigo-500 text-white;
+        @apply bg-indigo-500 text-white hover:bg-indigo-700;
+    }
+
+    .btn-secondary {
+        @apply border border-indigo-500 hover:bg-indigo-700 hover:text-white transition duration-400;
     }
 
     .alert {
@@ -44,5 +54,25 @@
 
     .alert-danger {
         @apply bg-red-100 text-red-700;
+    }
+
+    .nav-link {
+        @apply text-slate-100 transition duration-300 px-6 py-3 hover:bg-gray-800 rounded-2xl my-1 cursor-pointer flex gap-3 items-center;
+    }
+
+    .active-nav-link {
+        @apply bg-indigo-600 text-white hover:bg-indigo-600;
+    }
+
+    .card {
+        @apply bg-white p-6 rounded-2xl w-full flex justify-between items-center;
+    }
+
+    .card-title {
+        @apply text-gray-400 text-sm tracking-widest font-semibold mb-2;
+    }
+
+    .card-stats {
+        @apply text-2xl text-black font-bold;
     }
 }

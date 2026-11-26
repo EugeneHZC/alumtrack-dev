@@ -1,0 +1,27 @@
+<aside id="sidebar" class="w-[20%] flex flex-col border-r py-8 px-5 bg-slate-900 text-slate-100 sticky top-0 left-0">
+    <div class="flex gap-2 items-center gap-3">
+        <div class="bg-indigo-500 text-white rounded-2xl p-6 w-10 h-10 inline-flex text-md justify-center items-center mb-4">
+            <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <h1 class="text-2xl font-bold mb-5">AlumTrack</h1>
+    </div>
+
+    <hr class="mb-5 border-indigo-700">
+
+    <nav id="sidenav">
+        <ul>
+            <li class="nav-link {{ request()->routeIs('dashboard') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-chart-simple"></i><a href="{{ route('dashboard') }}">Dashboard</a>
+            </li>
+            <li class="nav-link {{ request()->routeIs('education_history') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-graduation-cap"></i><a href="{{ route('education_history') }}">Education History</a>
+            </li>
+            <li class="nav-link {{ request()->routeIs('employment_journey') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-briefcase"></i><a href="{{ route('employment_journey') }}">Employment Journey</a>
+            </li>
+            <li class="nav-link {{ request()->routeIs('alumni_directory') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-users"></i><a href="{{ route('employment_journey') }}">Alumni Directory</a>
+            </li>
+        </ul>
+    </nav>
+</aside>
