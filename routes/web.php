@@ -15,6 +15,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/employment-journey', function () {
         return view('employment_journey');
     })->name('employment_journey');
+
+    Route::get('/alumni-directory', function () {
+        return view('alumni_directory');
+    })->name('alumni_directory');
 });
 
 Route::middleware('guest')->group(function () {

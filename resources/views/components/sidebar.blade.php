@@ -20,7 +20,7 @@
                 <i class="fa-solid fa-briefcase"></i><a href="{{ route('employment_journey') }}">Employment Journey</a>
             </li>
             <li class="nav-link {{ request()->routeIs('alumni_directory') ? 'active-nav-link' : '' }}">
-                <i class="fa-solid fa-users"></i><a href="{{ route('employment_journey') }}">Alumni Directory</a>
+                <i class="fa-solid fa-users"></i><a href="{{ route('alumni_directory') }}">Alumni Directory</a>
             </li>
         </ul>
     </nav>
