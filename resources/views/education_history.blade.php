@@ -10,20 +10,20 @@
                 @csrf
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Institution Name</label>
-                    <input type="text" class="form-control" name="name" id="name">
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Institution Name">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Degree</label>
-                    <input type="text" class="form-control" name="degree" id="degree">
+                    <input type="text" class="form-control" name="degree" id="degree" placeholder="Degree">
                 </div>
                 <div class="form-row">
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">Start Year</label>
-                        <input type="number" class="form-control" name="start_year" id="start_year">
+                        <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year">
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">End Year</label>
-                        <input type="number" class="form-control" name="end_year" id="end_year">
+                        <input type="number" class="form-control" name="end_year" id="end_year" placeholder="End Year">
                     </div>
                 </div>
                 <hr class="text-slate-300 my-5">
@@ -41,20 +41,20 @@
                 @method('PUT')
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Institution Name</label>
-                    <input type="text" class="form-control" name="name" id="name">
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Institution Name">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Degree</label>
-                    <input type="text" class="form-control" name="degree" id="degree">
+                    <input type="text" class="form-control" name="degree" id="degree" placeholder="Degree">
                 </div>
                 <div class="form-row">
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">Start Year</label>
-                        <input type="number" class="form-control" name="start_year" id="start_year">
+                        <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year">
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">End Year</label>
-                        <input type="number" class="form-control" name="end_year" id="end_year">
+                        <input type="number" class="form-control" name="end_year" id="end_year" placeholder="End Year">
                     </div>
                 </div>
                 <hr class="text-slate-300 my-5">

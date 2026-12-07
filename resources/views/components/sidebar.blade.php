@@ -25,6 +25,9 @@
             <li class="nav-link {{ request()->routeIs('institutions') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-school"></i><a href="{{ route('institutions') }}">Institutions</a>
             </li>
+            <li class="nav-link {{ request()->routeIs('lecturers') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-user-graduate"></i><a href="{{ route('lecturers') }}">Lecturers</a>
+            </li>
         </ul>
     </nav>
 </aside>

@@ -23,6 +23,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/institutions', function () {
         return view('institutions');
     })->name('institutions');
+
+    Route::get('/lecturers', function () {
+        return view('lecturers');
+    })->name('lecturers');
 });
 
 Route::middleware('guest')->group(function () {

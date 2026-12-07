@@ -10,23 +10,23 @@
             @csrf
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Institution Name</label>
-                <input type="text" class="form-control" name="name" id="name">
+                <input type="text" class="form-control" name="name" id="name" placeholder="Institution Name">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Email</label>
-                <input type="email" class="form-control" name="email" id="email">
+                <input type="email" class="form-control" name="email" id="email" placeholder="Email">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Phone Number</label>
-                <input type="number" class="form-control" name="phone_no" id="phone_no">
+                <input type="text" class="form-control" name="phone_no" id="phone_no" placeholder="Phone Number">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Fax Number</label>
-                <input type="number" class="form-control" name="fax_no" id="fax_no">
+                <input type="text" class="form-control" name="fax_no" id="fax_no" placeholder="Fax Number">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">SSM Number</label>
-                <input type="number" class="form-control" name="ssm_no" id="ssm_no">
+                <input type="text" class="form-control" name="ssm_no" id="ssm_no" placeholder="SSM Number">
             </div>
 
             <hr class="text-slate-300 my-5">
@@ -45,23 +45,23 @@
             @method('PUT')
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Institution Name</label>
-                <input type="text" class="form-control" name="name" id="name">
+                <input type="text" class="form-control" name="name" id="name" placeholder="Institution Name">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Email</label>
-                <input type="email" class="form-control" name="email" id="email">
+                <input type="email" class="form-control" name="email" id="email" placeholder="Email">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Phone Number</label>
-                <input type="text" class="form-control" name="phone_no" id="phone_no">
+                <input type="text" class="form-control" name="phone_no" id="phone_no" placeholder="Phone Number">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">Fax Number</label>
-                <input type="text" class="form-control" name="fax_no" id="fax_no">
+                <input type="text" class="form-control" name="fax_no" id="fax_no" placeholder="Fax Number">
             </div>
             <div class="input-group">
                 <label class="font-semibold text-slate-500">SSM Number</label>
-                <input type="text" class="form-control" name="ssm_no" id="ssm_no">
+                <input type="text" class="form-control" name="ssm_no" id="ssm_no" placeholder="SSM Number">
             </div>
 
             <hr class="text-slate-300 my-5">
