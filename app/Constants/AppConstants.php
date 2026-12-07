@@ -9,4 +9,11 @@ class AppConstants
         'VERIFIED' => 'Verified',
         'REJECTED' => 'Rejected',
     ];
+
+    public const DEGREE = [
+        'DIPLOMA' => 'Diploma',
+        'BACHELORS' => 'Bachelors',
+        'MASTERS' => 'Masters',
+        'DOCTORATE' => 'Doctorate',
+    ];
 }

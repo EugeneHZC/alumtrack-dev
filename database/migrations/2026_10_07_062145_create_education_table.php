@@ -1,5 +1,6 @@
 <?php
 
+use App\Constants\AppConstants;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -13,15 +14,16 @@ return new class extends Migration
     {
         Schema::create('education', function (Blueprint $table) {
             $table->id();
-            $table->text('description')->nullable();
-            $table->unsignedTinyInteger('start_month')->nullable();
-            $table->unsignedSmallInteger('start_year');
-            $table->unsignedTinyInteger('end_month')->nullable();
-            $table->unsignedSmallInteger('end_year')->nullable();
-            $table->string('verification_status')->default('pending');
+            $table->enum('degree', AppConstants::DEGREE);
+            $table->unsignedInteger('start_month')->nullable();
+            $table->unsignedInteger('start_year');
+            $table->unsignedInteger('end_month')->nullable();
+            $table->unsignedInteger('end_year');
+            $table->decimal('cgpa', 3, 2)->default(0.00);
+            $table->enum('verification_status', AppConstants::VERIFICATION_STATUS)->default(AppConstants::VERIFICATION_STATUS['PENDING']);
             $table->timestamps();
-            $table->foreignId('programme_id')->constrained('programmes')->onDelete('cascade');
-            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('programme_id')->constrained('programmes')->onDelete('restrict');
+            $table->foreignId('user_id')->constrained('users')->onDelete('restrict');
         });
     }
 

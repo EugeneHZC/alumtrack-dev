@@ -14,11 +14,12 @@ class Education extends Model
     protected $table = 'education';
 
     protected $fillable = [
-        'description',
+        'degree',
         'start_month',
         'start_year',
         'end_month',
         'end_year',
+        'cgpa',
         'verification_status',
         'programme_id',
         'user_id',

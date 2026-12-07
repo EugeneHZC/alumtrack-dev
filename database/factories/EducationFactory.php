@@ -31,12 +31,13 @@ class EducationFactory extends Factory
         $endYear = $startYear + fake()->numberBetween(3, 4);
 
         return [
-            'description' => fake()->optional()->sentence(),
+            'degree' => fake()->randomElement(AppConstants::DEGREE),
             'start_month' => fake()->numberBetween(1, 12),
             'start_year' => $startYear,
             'end_month' => fake()->numberBetween(1, 12),
             'end_year' => $endYear,
             'verification_status' => fake()->randomElement(AppConstants::VERIFICATION_STATUS),
+            'cgpa' => fake()->numberBetween(0.00, 4.00),
             'programme_id' => Programme::factory(),
             'user_id' => User::factory(),
         ];

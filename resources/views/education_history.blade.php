@@ -6,7 +6,7 @@
     <div>
         <!-- Add Modal -->
         <x-form-modal id="add-education-modal" title="Add Education Record">
-            <form action="" method="post">
+            <form action="{{ route('education.add') }}" method="post">
                 @csrf
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Institution Name</label>
@@ -14,12 +14,27 @@
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Degree</label>
-                    <input type="text" class="form-control" name="degree" id="degree" placeholder="Degree">
+                    <select name="degree" id="degree" class="form-control">
+                        <option value="" disabled selected>Select Degree</option>
+                        @foreach($degree as $d)
+                            <option value="{{ $d }}">{{ $d }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="form-row">
                     <div class="input-group">
+                        <label class="font-semibold text-slate-500">Start Month</label>
+                        <input type="number" class="form-control" name="start_month" id="start_month" placeholder="Start Month">
+                    </div>
+                    <div class="input-group">
                         <label class="font-semibold text-slate-500">Start Year</label>
                         <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label class="font-semibold text-slate-500">End Month</label>
+                        <input type="number" class="form-control" name="end_month" id="end_month" placeholder="End Month">
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">End Year</label>
@@ -99,34 +114,23 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
-                    <tr>
-                        <td class="py-4 font-semibold" id="name">Universiti Teknikal Malaysia Melaka (UTeM)</td>
-                        <td class="py-4" id="degree">Diploma</td>
-                        <td class="py-4" id="major">Computer Science</td>
-                        <td class="py-4 text-center" id="end_year">2027</td>
-                        <td class="py-4 text-center" id="cgpa">3.95</td>
-                        <td class="py-4 text-center text-slate-600">
-                            <div class="flex justify-evenly items-center">
-                                <button class="cursor-pointer edit-btn" data-name="Universiti Teknikal Malaysia Melaka (UTeM)" data-degree="Diploma" data-major="Computer Science" data-start-year="2022"
-                                    data-end-year="2027" data-cgpa="3.95"><i class="fa-solid fa-pen-to-square"></i></button>
-                                <button class="cursor-pointer delete-btn"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="py-4 font-semibold" id="name">Universiti Teknikal Malaysia Melaka (UTeM)</td>
-                        <td class="py-4" id="degree">Diploma</td>
-                        <td class="py-4" id="major">Computer Science</td>
-                        <td class="py-4 text-center" id="end_year">2027</td>
-                        <td class="py-4 text-center" id="cgpa">3.95</td>
-                        <td class="py-4 text-center text-slate-600">
-                            <div class="flex justify-evenly items-center">
-                                <button class="cursor-pointer edit-btn" data-name="Universiti Teknikal Malaysia Melaka (UTeM)" data-degree="Diploma" data-major="Computer Science" data-start-year="2022"
-                                    data-end-year="2027" data-cgpa="3.95"><i class="fa-solid fa-pen-to-square"></i></button>
-                                <button class="cursor-pointer delete-btn"><i class="fa-solid fa-trash"></i></button>
-                            </div>
-                        </td>
-                    </tr>
+                    @foreach ($educationHistory as $education)
+                        <tr>
+                            <td class="py-4 font-semibold" id="name">{{ $education->name }}</td>
+                            <td class="py-4" id="degree">{{ $education->degree }}</td>
+                            <td class="py-4" id="major">{{ $education->major }}</td>
+                            <td class="py-4 text-center" id="end_year">{{ $education->end_year }}</td>
+                            <td class="py-4 text-center" id="cgpa">{{ $education->cgpa }}</td>
+                            <td class="py-4 text-center text-slate-600">
+                                <div class="flex justify-evenly items-center">
+                                    <button class="cursor-pointer edit-btn" data-name="{{ $education->name }}" data-degree="{{ $education->degree }}" data-major="{{ $education->major }}"
+                                        data-start-year="{{ $education->start_year }}" data-end-year="{{ $education->end_year }}" data-cgpa="{{ $education->cgpa }}"><i
+                                            class="fa-solid fa-pen-to-square"></i></button>
+                                    <button class="cursor-pointer delete-btn"><i class="fa-solid fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforeach
                 </tbody>
             </table>
         </div>
