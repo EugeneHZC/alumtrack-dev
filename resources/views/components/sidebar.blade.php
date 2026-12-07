@@ -1,4 +1,4 @@
-<aside id="sidebar" class="w-[20%] flex flex-col border-r py-8 px-5 bg-slate-900 text-slate-100 sticky top-0 left-0">
+<aside id="sidebar" class="min-w-[20%] flex flex-col border-r py-8 px-5 bg-slate-900 text-slate-100 sticky top-0 left-0">
     <div class="flex gap-2 items-center gap-3">
         <div class="bg-indigo-500 text-white rounded-2xl p-6 w-10 h-10 inline-flex text-md justify-center items-center mb-4">
             <i class="fa-solid fa-graduation-cap"></i>
@@ -21,6 +21,9 @@
             </li>
             <li class="nav-link {{ request()->routeIs('alumni_directory') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-users"></i><a href="{{ route('alumni_directory') }}">Alumni Directory</a>
+            </li>
+            <li class="nav-link {{ request()->routeIs('institutions') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-school"></i><a href="{{ route('institutions') }}">Institutions</a>
             </li>
         </ul>
     </nav>

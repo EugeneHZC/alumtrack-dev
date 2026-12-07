@@ -19,6 +19,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/alumni-directory', function () {
         return view('alumni_directory');
     })->name('alumni_directory');
+
+    Route::get('/institutions', function () {
+        return view('institutions');
+    })->name('institutions');
 });
 
 Route::middleware('guest')->group(function () {
