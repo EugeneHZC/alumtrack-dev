@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Faculty;
+use App\Models\Institution;
 use App\Models\Organization;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -30,7 +31,7 @@ class FacultyFactory extends Factory
             'code' => strtoupper(fake()->unique()->lexify('F???')),
             'phone_no' => fake()->unique()->numerify('06-#######'),
             'fax_no' => fake()->unique()->numerify('06-#######'),
-            'organization_id' => Organization::factory(),
+            'institution_id' => Institution::factory(),
         ];
     }
 }

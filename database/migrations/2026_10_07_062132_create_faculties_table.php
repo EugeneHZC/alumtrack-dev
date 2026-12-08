@@ -17,7 +17,7 @@ return new class extends Migration {
             $table->string('phone_no')->unique()->nullable();
             $table->string('fax_no')->unique()->nullable();
             $table->timestamps();
-            $table->foreignId('organization_id')->constrained('organizations')->onDelete('cascade');
+            $table->foreignId('institution_id')->constrained('institutions')->onDelete('restrict');
         });
     }
 

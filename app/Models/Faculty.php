@@ -17,12 +17,12 @@ class Faculty extends Model
         'code',
         'phone_no',
         'email',
-        'organization_id',
+        'institution_id',
     ];
 
-    public function organization(): BelongsTo
+    public function institution(): BelongsTo
     {
-        return $this->belongsTo(Organization::class);
+        return $this->belongsTo(Institution::class);
     }
 
     public function programmes(): HasMany

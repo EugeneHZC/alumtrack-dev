@@ -13,7 +13,7 @@ return new class extends Migration {
         Schema::create('programmes', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->string('code')->unique();
+            $table->string('code');
             $table->timestamps();
             $table->foreignId('faculty_id')->constrained('faculties')->onDelete('cascade');
         });
