@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EducationController;
+use App\Http\Controllers\ProgrammeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth')->group(function () {
@@ -36,5 +37,12 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
-    Route::post('/education-history', [EducationController::class, 'addEducation'])->name('education.add');
+
+    Route::prefix('education')->group(function () {
+        Route::post('/education-history', [EducationController::class, 'addEducation'])->name('education.add');
+    });
+
+    Route::prefix('programmes')->group(function () {
+        Route::get('/get-programmes-by-institution-id', [ProgrammeController::class, 'getAllProgrammes'])->name('programmes.getProgrammesByInstitutionId');
+    });
 });

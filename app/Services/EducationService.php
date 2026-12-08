@@ -10,8 +10,7 @@ class EducationService
 {
     public function createEducation(array $data)
     {
-        $educationExists = Education::where('institution', $data['institution'])
-            ->where('degree', $data['degree'])
+        $educationExists = Education::where('degree', $data['degree'])
             ->where('start_month', $data['start_month'])
             ->where('start_year', $data['start_year'])
             ->where('end_month', $data['end_month'] ?? null)

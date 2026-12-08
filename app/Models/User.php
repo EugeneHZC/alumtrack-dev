@@ -29,6 +29,16 @@ class User extends Authenticatable
         'password',
     ];
 
+    public function role(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'user_roles', 'user_id', 'role_id');
+    }
+
+    public function hasRole(string $name): bool
+    {
+        return $this->role()->where('name', $name)->exists();
+    }
+
     public function education(): HasMany
     {
         return $this->hasMany(Education::class);

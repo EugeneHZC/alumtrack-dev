@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Constants\AppConstants;
 use App\Models\Education;
+use App\Models\Institution;
 use App\Services\EducationService;
 use Exception;
 use Illuminate\Http\Request;
@@ -17,25 +18,31 @@ class EducationController extends Controller
 
     public function index()
     {
-        $educationHistory = Education::where('user_id', auth()->id())->get();
+        $educationHistory = Education::where('user_id', auth()->id())
+            ->orderByDesc('end_year')
+            ->get();
         $degree = AppConstants::DEGREE;
+        $institutions = Institution::all();
 
-        return view('education_history', compact('educationHistory', 'degree'));
+        return view('education_history', compact('educationHistory', 'degree', 'institutions'));
     }
 
     public function addEducation(Request $request)
     {
         try {
             $validatedData = $request->validate([
+                'institution' => 'required|int|exists:institutions,id',
                 'degree' => 'required|string|max:255|in:' . implode(',', array_values(AppConstants::DEGREE)),
                 'start_month' => 'nullable|int|min:1|max:12',
                 'end_month' => 'nullable|int|min:1|max:12',
                 'start_year' => 'required|int|min:1900|max:' . date('Y'),
                 'end_year' => 'required|int|min:1900|max:' . date('Y'),
+                'programme' => 'required|int|exists:programmes,id',
                 'cgpa' => 'required|numeric|between:0.00,4.00'
             ]);
 
             $this->educationService->createEducation([
+                'institution_id' => $validatedData['institution'],
                 'degree' => $validatedData['degree'],
                 'start_month' => $validatedData['start_month'] ?? null,
                 'end_month' => $validatedData['end_month'] ?? null,
@@ -43,12 +50,13 @@ class EducationController extends Controller
                 'end_year' => $validatedData['end_year'],
                 'cgpa' => $validatedData['cgpa'],
                 'verification_status' => AppConstants::VERIFICATION_STATUS['PENDING'],
+                'programme_id' => $validatedData['programme'],
                 'user_id' => auth()->id()
             ]);
 
             return redirect()->back()->with('success', 'Education history added successfully.');
         } catch (Exception $e) {
-            return back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
         }
     }
 }
