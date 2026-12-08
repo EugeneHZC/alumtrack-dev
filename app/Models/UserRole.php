@@ -9,4 +9,6 @@ class UserRole extends Model
 {
     /** @use HasFactory<\Database\Factories\UserRoleFactory> */
     use HasFactory;
+
+    public $timestamps = false;
 }
