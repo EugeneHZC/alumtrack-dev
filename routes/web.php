@@ -40,6 +40,8 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('education')->group(function () {
         Route::post('/education-history', [EducationController::class, 'addEducation'])->name('education.add');
+        Route::put('/education-history/{id}', [EducationController::class, 'updateEducation'])->name('education.update');
+        Route::delete('/education-history/{id}', [EducationController::class, 'deleteEducation'])->name('education.delete');
     });
 
     Route::prefix('programmes')->group(function () {

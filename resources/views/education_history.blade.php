@@ -5,7 +5,7 @@
 @section('content')
     <div>
         @if ($errors->any())
-            <div class="text-red-500 text-sm">
+            <div class="text-red-700 text-sm bg-red-300 p-4 rounded-xl">
                 @foreach ($errors->all() as $error)
                     <p>{{ $error }}</p>
                 @endforeach
@@ -18,7 +18,7 @@
                 @csrf
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Institution Name</label>
-                    <select name="institution" id="institution" class="form-control">
+                    <select name="institution" id="institution" class="form-control" required>
                         <option value="" disabled selected>Select Institution</option>
                         @foreach($institutions as $institution)
                             <option value="{{ $institution->id }}">{{ $institution->name }}</option>
@@ -27,13 +27,13 @@
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Programme</label>
-                    <select name="programme" id="programme" class="form-control">
+                    <select name="programme" id="programme" class="form-control" required>
                         <option value="" disabled selected>Select Programme</option>
                     </select>
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Degree</label>
-                    <select name="degree" id="degree" class="form-control">
+                    <select name="degree" id="degree" class="form-control" required>
                         <option value="" disabled selected>Select Degree</option>
                         @foreach($degree as $d)
                             <option value="{{ $d }}">{{ $d }}</option>
@@ -47,7 +47,7 @@
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">Start Year</label>
-                        <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year">
+                        <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year" required>
                     </div>
                 </div>
                 <div class="form-row">
@@ -57,13 +57,13 @@
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">End Year</label>
-                        <input type="number" class="form-control" name="end_year" id="end_year" placeholder="End Year">
+                        <input type="number" class="form-control" name="end_year" id="end_year" placeholder="End Year" required>
                     </div>
                 </div>
 
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">CGPA</label>
-                    <input type="number" class="form-control" name="cgpa" id="cgpa" placeholder="CGPA" min="0" max="4">
+                    <input type="number" class="form-control" name="cgpa" id="cgpa" placeholder="CGPA" min="0" max="4" step="0.01">
                 </div>
 
                 <hr class="text-slate-300 my-5">
@@ -82,21 +82,51 @@
                 @method('PUT')
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Institution Name</label>
-                    <input type="text" class="form-control" name="name" id="name" placeholder="Institution Name">
+                    <select name="institution" id="edit-institution" class="form-control" required>
+                        <option value="" disabled>Select Institution</option>
+                        @foreach($institutions as $institution)
+                            <option value="{{ $institution->id }}">{{ $institution->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label class="font-semibold text-slate-500">Programme</label>
+                    <select name="programme" id="edit-programme" class="form-control" required>
+                        <option value="" disabled>Select Programme</option>
+                    </select>
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Degree</label>
-                    <input type="text" class="form-control" name="degree" id="degree" placeholder="Degree">
+                    <select name="degree" id="edit-degree" class="form-control" required>
+                        <option value="" disabled>Select Degree</option>
+                        @foreach($degree as $d)
+                            <option value="{{ $d }}">{{ $d }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div class="form-row">
                     <div class="input-group">
+                        <label class="font-semibold text-slate-500">Start Month</label>
+                        <input type="number" class="form-control" name="start_month" id="edit-start-month" placeholder="Start Month" min="1" max="12">
+                    </div>
+                    <div class="input-group">
                         <label class="font-semibold text-slate-500">Start Year</label>
-                        <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year">
+                        <input type="number" class="form-control" name="start_year" id="edit-start-year" placeholder="Start Year" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label class="font-semibold text-slate-500">End Month</label>
+                        <input type="number" class="form-control" name="end_month" id="edit-end-month" placeholder="End Month" min="1" max="12">
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">End Year</label>
-                        <input type="number" class="form-control" name="end_year" id="end_year" placeholder="End Year">
+                        <input type="number" class="form-control" name="end_year" id="edit-end-year" placeholder="End Year" required>
                     </div>
+                </div>
+                <div class="input-group">
+                    <label class="font-semibold text-slate-500">CGPA</label>
+                    <input type="number" class="form-control" name="cgpa" id="edit-cgpa" placeholder="CGPA" min="0" max="4" step="0.01">
                 </div>
                 <hr class="text-slate-300 my-5">
                 <div class="flex justify-end gap-2">
@@ -149,9 +179,10 @@
                             <td class="py-4 text-center" id="cgpa">{{ $education->cgpa }}</td>
                             <td class="py-4 text-center text-slate-600">
                                 <div class="flex justify-evenly items-center">
-                                    <button class="cursor-pointer edit-btn" data-name="{{ $education->name }}" data-degree="{{ $education->degree }}" data-programme-name="{{ $education->major }}"
-                                        data-start-year="{{ $education->start_year }}" data-end-year="{{ $education->end_year }}" data-cgpa="{{ $education->cgpa }}"><i
-                                            class="fa-solid fa-pen-to-square"></i></button>
+                                    <button class="cursor-pointer edit-btn" data-education-id="{{ $education->id }}" data-institution-id="{{ $education->institution()->id }}"
+                                        data-programme-id="{{ $education->programme_id }}" data-degree="{{ $education->degree }}" data-start-month="{{ $education->start_month }}"
+                                        data-start-year="{{ $education->start_year }}" data-end-month="{{ $education->end_month }}" data-end-year="{{ $education->end_year }}"
+                                        data-cgpa="{{ $education->cgpa }}"><i class="fa-solid fa-pen-to-square"></i></button>
                                     <button class="cursor-pointer delete-btn"><i class="fa-solid fa-trash"></i></button>
                                 </div>
                             </td>
@@ -169,6 +200,9 @@
             $('#start_year, #end_year').mask('0000');
             $('#start_month, #end_month').mask('00');
             $('#cgpa').mask('0.00');
+            $('#edit-start-year, #edit-end-year').mask('0000');
+            $('#edit-start-month, #edit-end-month').mask('00');
+            $('#edit-cgpa').mask('0.00');
 
             $('#add-education-button').click(function (e) {
                 e.preventDefault();
@@ -184,21 +218,42 @@
             $('.edit-btn').click(function (e) {
                 e.preventDefault();
                 let data = $(this).data();
-                $('#edit-education-modal #name').val(data.name);
-                $('#edit-education-modal #degree').val(data.degree);
-                $('#edit-education-modal #start_year').val(data.startYear);
-                $('#edit-education-modal #end_year').val(data.endYear);
+                let uri = "{{ route('education.update', ['id' => ':id']) }}".replace(':id', data.educationId);
+                $('#edit-education-modal form').attr('action', uri);
+                $('#edit-institution').val(data.institutionId);
+                $('#edit-degree').val(data.degree);
+                $('#edit-programme').val(data.programmeId);
+                $('#edit-start-month').val(data.startMonth || '');
+                $('#edit-start-year').val(data.startYear);
+                $('#edit-end-month').val(data.endMonth || '');
+                $('#edit-end-year').val(data.endYear);
+                $('#edit-cgpa').val(data.cgpa);
+
+                loadProgrammes('#edit-programme', data.institutionId, data.programmeId);
                 document.getElementById('edit-education-modal').showModal();
             });
 
             $('.delete-btn').click(function (e) {
                 e.preventDefault();
+                let uri = "{{ route('education.delete', ['id' => ':id']) }}".replace(':id', $(this).closest('tr').find('.edit-btn').data('educationId'));
+                $('#delete-education-modal form').attr('action', uri);
                 document.getElementById('delete-education-modal').showModal();
             });
 
             $('#institution').change(function (e) {
                 e.preventDefault();
-                let programmeSelect = $('#programme');
+
+                loadProgrammes('#programme', $(this).val());
+            });
+
+            $('#edit-institution').change(function (e) {
+                e.preventDefault();
+
+                loadProgrammes('#edit-programme', $(this).val());
+            });
+
+            function loadProgrammes(programmeSelectId, institutionId, selectedProgrammeId = null) {
+                let programmeSelect = $(programmeSelectId);
                 programmeSelect.empty();
                 programmeSelect.append('<option value="" disabled selected>Select Programme</option>');
 
@@ -207,18 +262,19 @@
                     type: 'GET',
                     dataType: 'json',
                     data: {
-                        institution_id: $('#institution').val()
+                        institution_id: institutionId
                     },
                     success: function (data) {
                         data.programmes.forEach(function (programme) {
-                            programmeSelect.append('<option value="' + programme.id + '">' + programme.name + '</option>');
+                            let selected = selectedProgrammeId == programme.id ? ' selected' : '';
+                            programmeSelect.append('<option value="' + programme.id + '"' + selected + '>' + programme.name + '</option>');
                         });
                     },
                     error: function (xhr, status, error) {
                         console.error('Error fetching programmes:', error);
                     }
                 });
-            });
+            }
 
             function closeModal() {
                 $('dialog[open]')[0].close();
