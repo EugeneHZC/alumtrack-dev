@@ -13,9 +13,11 @@
 </head>
 
 <body>
+    <div id="backdrop" class="fixed inset-0 bg-black/50 z-30 opacity-0 transition pointer-events-none duration-300"></div>
+
     <main class="flex h-full overflow-auto">
         @include('components.sidebar')
-        <div class="w-[80%] bg-slate-100">
+        <div class="w-full md:w-[80%] bg-slate-100">
             @include('components.topbar')
 
             <div class="p-6">
@@ -26,5 +28,14 @@
 </body>
 
 @yield('script')
+
+<script>
+    $(document).ready(function () {
+        $('#sidebar-toggle, #backdrop').click(function () {
+            $('#sidebar').toggleClass('-translate-x-full');
+            $('#backdrop').toggleClass('opacity-0 pointer-events-none');
+        });
+    });
+</script>
 
 </html>

@@ -1,4 +1,5 @@
-<aside id="sidebar" class="min-w-[20%] flex flex-col border-r py-8 px-5 bg-slate-900 text-slate-100 sticky top-0 left-0">
+<aside id="sidebar"
+    class="min-w-[250px] h-screen max-w-[300px] w-[20%] z-40 flex flex-col border-r py-8 px-5 bg-slate-900 text-slate-100 fixed md:sticky -translate-x-full md:translate-x-0 top-0 left-0 transition duration-300">
     <div class="flex gap-2 items-center gap-3">
         <div class="bg-indigo-500 text-white rounded-2xl p-6 w-10 h-10 inline-flex text-md justify-center items-center mb-4">
             <i class="fa-solid fa-graduation-cap"></i>
