@@ -31,7 +31,7 @@ class EmploymentController extends Controller
     public function addEmployment(Request $request): RedirectResponse
     {
         try {
-            $data = $request->validate([
+            $validatedData = $request->validate([
                 'company_name' => 'required|string|max:255',
                 'job_title' => 'required|string|max:255',
                 'start_month' => 'required|integer|min:1|max:12',
@@ -42,13 +42,21 @@ class EmploymentController extends Controller
             ]);
 
             if (
-                !$this->validateMonthYear($data['start_year'], $data['end_year']) ||
-                !$this->validateMonthYear($data['start_month'], $data['end_month'])
+                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
+                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
             ) {
                 return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
             }
 
-            $this->employmentService->createEmployment($data, auth()->id());
+            $this->employmentService->createEmployment([
+                'company_name' => $validatedData['company_name'],
+                'job_title' => $validatedData['job_title'],
+                'start_month' => $validatedData['start_month'],
+                'start_year' => $validatedData['start_year'],
+                'end_month' => $validatedData['end_month'] ?? null,
+                'end_year' => $validatedData['end_year'] ?? null,
+                'employment_status' => $validatedData['employment_status'],
+            ], auth()->id());
 
             return redirect()->back()->with('success', 'Employment history added successfully.');
         } catch (Exception $e) {
@@ -59,7 +67,7 @@ class EmploymentController extends Controller
     public function updateEmployment(Request $request, int $id): RedirectResponse
     {
         try {
-            $data = $request->validate([
+            $validatedData = $request->validate([
                 'company_name' => 'required|string|max:255',
                 'job_title' => 'required|string|max:255',
                 'start_month' => 'required|integer|min:1|max:12',
@@ -70,13 +78,21 @@ class EmploymentController extends Controller
             ]);
 
             if (
-                !$this->validateMonthYear($data['start_year'], $data['end_year']) ||
-                !$this->validateMonthYear($data['start_month'], $data['end_month'])
+                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
+                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
             ) {
                 return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
             }
 
-            $this->employmentService->updateEmploymentById($id, $data, auth()->id());
+            $this->employmentService->updateEmploymentById($id, [
+                'company_name' => $validatedData['company_name'],
+                'job_title' => $validatedData['job_title'],
+                'start_month' => $validatedData['start_month'],
+                'start_year' => $validatedData['start_year'],
+                'end_month' => $validatedData['end_month'] ?? null,
+                'end_year' => $validatedData['end_year'] ?? null,
+                'employment_status' => $validatedData['employment_status']
+            ], auth()->id());
 
             return redirect()->back()->with('success', 'Employment history updated successfully.');
         } catch (Exception $e) {

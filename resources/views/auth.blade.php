@@ -102,7 +102,7 @@
                         <label for="confirm_password" class="input-label">Confirm Password</label>
                         <div class="form-row">
                             <input type="password" id="confirm_password" name="password_confirmation" class="form-control" placeholder="Confirm Password">
-                            <button type="button" id="show-confirm-password-btn" class="btn w-fit">
+                            <button type="button" id="show-confirm-password-btn" class="btn btn-secondary w-fit">
                                 <i class="fa-solid fa-eye-slash" id="show-confirm-password-btn-icon"></i>
                             </button>
                         </div>

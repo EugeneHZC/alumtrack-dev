@@ -17,6 +17,11 @@ class EducationController extends Controller
     ) {
     }
 
+    private function validateMonthYear(int $start, int $end): bool
+    {
+        return $start <= $end;
+    }
+
     public function index()
     {
         $educationHistory = Education::where('user_id', auth()->id())
@@ -41,6 +46,13 @@ class EducationController extends Controller
                 'programme' => 'required|int|exists:programmes,id',
                 'cgpa' => 'required|numeric|between:0.00,4.00'
             ]);
+
+            if (
+                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
+                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
+            ) {
+                return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
+            }
 
             $this->educationService->createEducation([
                 'institution_id' => $validatedData['institution'],
@@ -74,6 +86,13 @@ class EducationController extends Controller
                 'programme' => 'required|int|exists:programmes,id',
                 'cgpa' => 'required|numeric|between:0.00,4.00'
             ]);
+
+            if (
+                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
+                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
+            ) {
+                return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
+            }
 
             $this->educationService->updateEducation([
                 'institution_id' => $validatedData['institution'],
