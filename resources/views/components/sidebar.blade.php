@@ -31,6 +31,12 @@
                     <i class="fa-solid fa-user-graduate"></i><a href="{{ route('lecturers') }}">Lecturers</a>
                 </li>
             @endif
+            <form action="{{ route('logout') }}" method="post" class="cursor-pointer">
+                @csrf
+                <li class="nav-link text-red-400">
+                    <i class="fa-solid fa-right-from-bracket"></i><button type="submit">Logout</button>
+                </li>
+            </form>
         </ul>
     </nav>
 </aside>

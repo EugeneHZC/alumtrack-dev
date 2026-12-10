@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Services\AuthService;
 use Exception;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
@@ -13,12 +15,21 @@ class AuthController extends Controller
     ) {
     }
 
+    private function redirectByRole(): RedirectResponse
+    {
+        return match (Auth::user()->role) {
+            'admin', 'lecturer' => redirect()->route('dashboard'),
+            'alumni' => redirect()->route('dashboard'),
+            default => redirect()->route('auth.form'),
+        };
+    }
+
     public function showAuthForm()
     {
         return view('auth');
     }
 
-    public function login(Request $request)
+    public function login(Request $request): RedirectResponse
     {
         try {
             $validated = $request->validate([
@@ -28,13 +39,13 @@ class AuthController extends Controller
 
             $this->authService->login($validated['email'], $validated['password']);
 
-            return view('welcome');
+            return $this->redirectByRole();
         } catch (Exception $e) {
             return redirect()->back()->withErrors($e->getMessage())->withInput();
         }
     }
 
-    public function register(Request $request)
+    public function register(Request $request): RedirectResponse
     {
         try {
             $validated = $request->validate([
@@ -47,9 +58,18 @@ class AuthController extends Controller
 
             $this->authService->register($validated);
 
-            return view('welcome');
+            return $this->redirectByRole();
         } catch (Exception $e) {
             return redirect()->back()->withErrors($e->getMessage())->withInput();
         }
+    }
+
+    public function logout(Request $request): RedirectResponse
+    {
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('auth.form');
     }
 }

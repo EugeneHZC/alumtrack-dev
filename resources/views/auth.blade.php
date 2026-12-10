@@ -51,7 +51,7 @@
                         <label for="password" class="input-label">Password</label>
                         <div class="form-row">
                             <input type="password" id="password" name="password" class="form-control" placeholder="Password">
-                            <button type="button" id="show-password-btn" class="btn w-fit">
+                            <button type="button" id="show-password-btn" class="btn w-fit btn-secondary">
                                 <i class="fa-solid fa-eye-slash" id="show-password-btn-icon"></i>
                             </button>
                         </div>
@@ -92,7 +92,7 @@
                         <label for="password" class="input-label">Password</label>
                         <div class="form-row">
                             <input type="password" id="password" name="password" class="form-control" placeholder="Password">
-                            <button type="button" id="show-password-btn" class="btn w-fit">
+                            <button type="button" id="show-password-btn" class="btn btn-secondary w-fit">
                                 <i class="fa-solid fa-eye-slash" id="show-password-btn-icon"></i>
                             </button>
                         </div>
