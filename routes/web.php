@@ -2,19 +2,25 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EducationController;
+use App\Http\Controllers\EmploymentController;
 use App\Http\Controllers\ProgrammeController;
 use Illuminate\Support\Facades\Route;
 
+Route::middleware('guest')->group(function () {
+    Route::get('/auth', [AuthController::class, 'showAuthForm'])->name('auth.form');
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+    Route::post('/register', [AuthController::class, 'register'])->name('register');
+});
+
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
     Route::get('/dashboard', function () {
         return view('dashboard');
     })->name('dashboard');
 
     Route::get('/education-history', [EducationController::class, 'index'])->name('education_history');
-
-    Route::get('/employment-journey', function () {
-        return view('employment_journey');
-    })->name('employment_journey');
+    Route::get('/employment-journey', [EmploymentController::class, 'index'])->name('employment_journey');
 
     Route::get('/alumni-directory', function () {
         return view('alumni_directory');
@@ -27,24 +33,22 @@ Route::middleware('auth')->group(function () {
     Route::get('/lecturers', function () {
         return view('lecturers');
     })->name('lecturers');
-});
 
-Route::middleware('guest')->group(function () {
-    Route::get('/auth', [AuthController::class, 'showAuthForm'])->name('auth.form');
-    Route::post('/login', [AuthController::class, 'login'])->name('login');
-    Route::post('/register', [AuthController::class, 'register'])->name('register');
-});
+    Route::prefix('api')->group(function () {
+        Route::prefix('education')->group(function () {
+            Route::post('/education-history', [EducationController::class, 'addEducation'])->name('education.add');
+            Route::put('/education-history/{id}', [EducationController::class, 'updateEducation'])->name('education.update');
+            Route::delete('/education-history/{id}', [EducationController::class, 'deleteEducation'])->name('education.delete');
+        });
 
-Route::middleware('auth')->group(function () {
-    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+        Route::prefix('employment')->group(function () {
+            Route::post('/employment-journey', [EmploymentController::class, 'addEmployment'])->name('employment.add');
+            Route::put('/employment-journey/{id}', [EmploymentController::class, 'updateEmployment'])->name('employment.update');
+            Route::delete('/employment-journey/{id}', [EmploymentController::class, 'deleteEmployment'])->name('employment.delete');
+        });
 
-    Route::prefix('education')->group(function () {
-        Route::post('/education-history', [EducationController::class, 'addEducation'])->name('education.add');
-        Route::put('/education-history/{id}', [EducationController::class, 'updateEducation'])->name('education.update');
-        Route::delete('/education-history/{id}', [EducationController::class, 'deleteEducation'])->name('education.delete');
-    });
-
-    Route::prefix('programmes')->group(function () {
-        Route::get('/get-programmes-by-institution-id', [ProgrammeController::class, 'getAllProgrammes'])->name('programmes.getProgrammesByInstitutionId');
+        Route::prefix('programmes')->group(function () {
+            Route::get('/get-programmes-by-institution-id', [ProgrammeController::class, 'getAllProgrammes'])->name('programmes.getProgrammesByInstitutionId');
+        });
     });
 });

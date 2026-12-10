@@ -16,4 +16,12 @@ class AppConstants
         'MASTERS' => 'Masters',
         'DOCTORATE' => 'Doctorate',
     ];
+
+    public const EMPLOYMENT_STATUS = [
+        'FULL_TIME' => 'Full-time',
+        'PART_TIME' => 'Part-time',
+        'SELF_EMPLOYED' => 'Self-employed',
+        'INTERN' => 'Intern',
+        'RETIRED' => 'Retired',
+    ];
 }

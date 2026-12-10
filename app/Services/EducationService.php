@@ -27,7 +27,15 @@ class EducationService
             throw new Exception('This education history already exists.', Response::HTTP_CONFLICT);
         }
 
-        $education = Education::create($data);
+        $education = Education::create([
+            'degree' => $data['degree'],
+            'start_month' => $data['start_month'],
+            'start_year' => $data['start_year'],
+            'end_month' => $data['end_month'] ?? null,
+            'end_year' => $data['end_year'] ?? null,
+            'programme_id' => $data['programme_id'],
+            'user_id' => $userId,
+        ]);
 
         return $education;
     }
