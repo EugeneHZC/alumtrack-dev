@@ -44,6 +44,11 @@ class User extends Authenticatable
         return $this->hasMany(Education::class);
     }
 
+    public function employments(): HasMany
+    {
+        return $this->hasMany(Employment::class);
+    }
+
     public function programmes(): BelongsToMany
     {
         return $this->belongsToMany(Programme::class, 'education', 'user_id', 'programme_id')

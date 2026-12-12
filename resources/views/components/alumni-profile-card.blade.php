@@ -1,0 +1,26 @@
+@props(['alumnus'])
+
+<div class="p-4 rounded-2xl bg-white">
+    <div class="flex items-center gap-4">
+        <img src="{{ asset('profile_pictures/sample-profile-pic.jpg') }}" alt="Graduate Profile Picture" class="w-11 h-11 rounded-full object-cover">
+        <div>
+            <h4 class="text-lg font-semibold">{{ $alumnus->name }}</h4>
+            @if($alumnus->employments->isNotEmpty())
+                <p class="text-indigo-500 text-sm"><i class="fa-solid fa-briefcase"></i> {{ $alumnus->employments->first()->job_title }}</p>
+            @else
+                <p class="text-indigo-500 text-sm"><i class="fa-solid fa-briefcase"></i> Unemployed</p>
+            @endif
+        </div>
+    </div>
+
+    <div class="mt-4 text-sm text-slate-700">
+        <p>{{ $alumnus->about }}</p>
+    </div>
+
+    <hr class="text-slate-200 my-3">
+
+    <div class="flex justify-between items-center">
+        <p class="text-slate-500 text-sm"><i class="fa-solid fa-location-dot"></i> New York, NY</p>
+        <button class="btn btn-primary w-fit">Connect</button>
+    </div>
+</div>
