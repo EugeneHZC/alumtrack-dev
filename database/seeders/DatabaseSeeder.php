@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             UserRoleSeeder::class,
             EducationSeeder::class,
             EmploymentSeeder::class,
+            InstitutionRoleSeeder::class,
         ]);
     }
 }

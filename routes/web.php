@@ -4,6 +4,7 @@ use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\EmploymentController;
+use App\Http\Controllers\InstitutionController;
 use App\Http\Controllers\ProgrammeController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,10 +24,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/education-history', [EducationController::class, 'index'])->name('education_history');
     Route::get('/employment-journey', [EmploymentController::class, 'index'])->name('employment_journey');
     Route::get('/alumni-directory', [AlumniController::class, 'index'])->name('alumni_directory');
-
-    Route::get('/institutions', function () {
-        return view('institutions');
-    })->name('institutions');
+    Route::get('/institutions', [InstitutionController::class, 'index'])->name('institutions');
 
     Route::get('/lecturers', function () {
         return view('lecturers');
@@ -47,6 +45,12 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('alumni')->group(function () {
             Route::get('/search', [AlumniController::class, 'searchAlumni'])->name('alumni.search');
+        });
+
+        Route::prefix('institutions')->group(function () {
+            Route::post('/', [InstitutionController::class, 'addInstitution'])->name('institutions.add');
+            Route::put('/{id}', [InstitutionController::class, 'updateInstitution'])->name('institutions.update');
+            Route::delete('/{id}', [InstitutionController::class, 'deleteInstitution'])->name('institutions.delete');
         });
 
         Route::prefix('programmes')->group(function () {

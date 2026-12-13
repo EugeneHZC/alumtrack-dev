@@ -38,8 +38,8 @@ class EducationFactory extends Factory
             'end_year' => $endYear,
             'verification_status' => fake()->randomElement(AppConstants::VERIFICATION_STATUS),
             'cgpa' => fake()->numberBetween(0.00, 4.00),
-            'programme_id' => Programme::factory(),
-            'user_id' => User::factory(),
+            'programme_id' => Programme::inRandomOrder()->first()->id,
+            'user_id' => User::inRandomOrder()->first()->id,
         ];
     }
 }

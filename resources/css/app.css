@@ -61,7 +61,7 @@
     }
 
     .active-nav-link {
-        @apply bg-indigo-600 text-white hover:bg-indigo-600;
+        @apply bg-indigo-600 text-white hover:bg-indigo-600 font-bold;
     }
 
     .card {

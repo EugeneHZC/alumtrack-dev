@@ -28,7 +28,7 @@ class ProgrammeFactory extends Factory
         return [
             'name' => fake()->catchPhrase(),
             'code' => strtoupper(fake()->unique()->bothify('B?##')),
-            'faculty_id' => Faculty::inRandomOrder()->firstOrFail()->id,
+            'faculty_id' => Faculty::inRandomOrder()->first()->id,
         ];
     }
 }

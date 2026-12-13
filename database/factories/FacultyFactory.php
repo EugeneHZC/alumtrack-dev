@@ -31,7 +31,7 @@ class FacultyFactory extends Factory
             'code' => strtoupper(fake()->unique()->lexify('F???')),
             'phone_no' => fake()->unique()->numerify('06-#######'),
             'fax_no' => fake()->unique()->numerify('06-#######'),
-            'institution_id' => Institution::factory(),
+            'institution_id' => Institution::inRandomOrder()->first()->id,
         ];
     }
 }
