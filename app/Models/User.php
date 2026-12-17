@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\InstitutionController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -29,14 +30,14 @@ class User extends Authenticatable
         'password',
     ];
 
-    public function role(): BelongsToMany
-    {
-        return $this->belongsToMany(Role::class, 'user_roles', 'user_id', 'role_id');
-    }
-
     public function hasRole(string $name): bool
     {
-        return $this->role()->where('name', $name)->exists();
+        return $this->institutionRoles()->where('name', $name)->exists();
+    }
+
+    public function institutionRoles(): BelongsToMany
+    {
+        return $this->belongsToMany(Role::class, 'institution_roles', 'user_id', 'role_id')->withPivot('institution_id');
     }
 
     public function education(): HasMany

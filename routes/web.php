@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\EmploymentController;
 use App\Http\Controllers\InstitutionController;
+use App\Http\Controllers\LecturerController;
 use App\Http\Controllers\ProgrammeController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,10 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/employment-journey', [EmploymentController::class, 'index'])->name('employment_journey');
     Route::get('/alumni-directory', [AlumniController::class, 'index'])->name('alumni_directory');
     Route::get('/institutions', [InstitutionController::class, 'index'])->name('institutions');
-
-    Route::get('/lecturers', function () {
-        return view('lecturers');
-    })->name('lecturers');
+    Route::get('/lecturers', [LecturerController::class, 'index'])->name('lecturers');
 
     Route::prefix('api')->group(function () {
         Route::prefix('education')->group(function () {
@@ -51,6 +49,13 @@ Route::middleware('auth')->group(function () {
             Route::post('/', [InstitutionController::class, 'addInstitution'])->name('institutions.add');
             Route::put('/{id}', [InstitutionController::class, 'updateInstitution'])->name('institutions.update');
             Route::delete('/{id}', [InstitutionController::class, 'deleteInstitution'])->name('institutions.delete');
+        });
+
+        Route::prefix('lecturers')->group(function () {
+            Route::get('/get-lecturers-by-institution-id/{id}', [LecturerController::class, 'getLecturersByInstitutionId'])->name('lecturers.getLecturersByInstitutionId');
+            Route::post('/', [LecturerController::class, 'addLecturer'])->name('lecturers.add');
+            Route::put('/{id}', [LecturerController::class, 'updateLecturer'])->name('lecturers.update');
+            Route::delete('/{id}/{institutionId}', [LecturerController::class, 'removeLecturer'])->name('lecturers.remove');
         });
 
         Route::prefix('programmes')->group(function () {

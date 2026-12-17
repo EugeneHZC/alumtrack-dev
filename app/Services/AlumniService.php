@@ -10,7 +10,7 @@ class AlumniService
 {
     public function getAllAlumni(?string $search = null): Paginator
     {
-        return User::whereHas('role', function ($query) {
+        return User::whereHas('institutionRoles', function ($query) {
             $query->where('name', 'alumni');
         })
             ->with('employments', function ($query) {
