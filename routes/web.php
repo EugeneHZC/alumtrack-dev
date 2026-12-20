@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlumniController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\EducationController;
 use App\Http\Controllers\EmploymentController;
 use App\Http\Controllers\InstitutionController;
@@ -18,10 +19,7 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
-
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/education-history', [EducationController::class, 'index'])->name('education_history');
     Route::get('/employment-journey', [EmploymentController::class, 'index'])->name('employment_journey');
     Route::get('/alumni-directory', [AlumniController::class, 'index'])->name('alumni_directory');

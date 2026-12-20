@@ -7,7 +7,7 @@
         <div class="w-full mx-auto bg-gradient-to-r from-indigo-600 to-indigo-700 rounded-2xl text-white p-8 flex justify-between items-center">
             <div>
                 <span class="bg-indigo-500 rounded-2xl px-4 py-1 mb-3 block w-fit font-bold tracking-widest text-sm">SYSTEM OVERVIEW</span>
-                <h2 class="text-2xl font-bold mb-1">Welcome back, Alex!</h2>
+                <h2 class="text-2xl font-bold mb-1">Welcome back, {{ auth()->user()->name }}!</h2>
                 <p class="text-slate-100">Here is the latest engagement summary and metrics for AlumTrack.</p>
             </div>
             <div>
@@ -17,11 +17,21 @@
             </div>
         </div>
 
-        <div class="my-5 flex gap-5">
+        <div class="my-5 md:grid md:grid-cols-3 flex flex-col gap-3">
+            <div class="card">
+                <div>
+                    <p class="card-title">TOTAL INSTITUTIONS</p>
+                    <p class="card-stats">{{ $totalInstitutions }}</p>
+                </div>
+                <div class="p-4 text-red-700 rounded-2xl bg-red-100 w-fit">
+                    <i class="fa-solid fa-school"></i>
+                </div>
+            </div>
+
             <div class="card">
                 <div>
                     <p class="card-title">TOTAL ALUMNI</p>
-                    <p class="card-stats">12,480</p>
+                    <p class="card-stats">{{ $totalAlumni }}</p>
                 </div>
                 <div class="p-4 text-blue-700 rounded-2xl bg-blue-100 w-fit">
                     <i class="fa-duotone fa-solid fa-user-graduate"></i>
@@ -31,12 +41,58 @@
             <div class="card">
                 <div>
                     <p class="card-title">EMPLOYMENT RATE</p>
-                    <p class="card-stats">97.3%</p>
+                    <p class="card-stats">{{ round($employmentRate, 2) }}%</p>
                 </div>
                 <div class="p-4 text-green-700 rounded-2xl bg-green-100 w-fit">
                     <i class="fa-solid fa-briefcase"></i>
                 </div>
             </div>
         </div>
+
+        <div class="grid grid-cols-2 gap-5">
+            <div class="card mb-5 flex flex-col gap-5 h-fit">
+                <h3 class="font-bold text-lg mb-3 text-center">Employment Status Chart</h3>
+                <canvas id="employment-pie-chart"></canvas>
+            </div>
+
+            <div class="card mb-5 items-start">
+                <table class="border-collapse w-full">
+                    <caption class="font-bold text-lg mb-5">Profile to Update</caption>
+                    <thead>
+                        <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
+                            <th class="pb-3">Name</th>
+                            <th class="pb-3 text-center">Last Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-sm">
+                        @foreach ($alumniProfile as $alumni)
+                            <tr>
+                                <td class="py-4" id="name">{{ $alumni->name }}</td>
+                                <td class="py-4 text-center" id="last-updated">{{ $alumni->updated_at->format('d-m-Y') }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
+@endsection
+
+@section('script')
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            new Chart($('#employment-pie-chart'), {
+                type: "pie",
+                data: {
+                    labels: ["Employed", "Unemployed"],
+                    datasets: [{
+                        data: [20, 10],
+                        backgroundColor: ['#16a34a', '#e2e8f0'],
+                    }]
+                }
+            })
+        });
+    </script>
 @endsection

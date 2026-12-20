@@ -13,11 +13,12 @@
 </head>
 
 <body>
+    <!-- used for side nav bar for smaller screens -->
     <div id="backdrop" class="fixed inset-0 bg-black/50 z-30 opacity-0 transition pointer-events-none duration-300"></div>
 
-    <main class="flex h-full overflow-auto">
+    <main class="flex h-screen overflow-hidden">
         @include('components.sidebar')
-        <div class="w-full md:w-[80%] bg-slate-100">
+        <div class="w-full md:w-[80%] bg-slate-100 overflow-y-auto">
             @include('components.topbar')
 
             <div class="p-6">
