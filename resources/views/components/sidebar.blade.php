@@ -31,6 +31,9 @@
                     <i class="fa-solid fa-user-graduate"></i><a href="{{ route('lecturers') }}">Lecturers</a>
                 </li>
             @endif
+            <li class="nav-link {{ request()->routeIs('profile') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-circle-user"></i><a href="{{ route('profile', ['id' => auth()->id()]) }}">Profile</a>
+            </li>
             <form action="{{ route('logout') }}" method="post" class="cursor-pointer">
                 @csrf
                 <li class="nav-link text-red-400">

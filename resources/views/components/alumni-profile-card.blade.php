@@ -4,7 +4,8 @@
     <div class="flex flex-col flex-1 justify-between">
         <div>
             <div class="flex items-center gap-4">
-                <img src="{{ asset('profile_pictures/sample-profile-pic.jpg') }}" alt="Graduate Profile Picture" class="w-11 h-11 rounded-full object-cover">
+                <img src="{{ $alumnus->profile_image ? asset('profile_images/' . $alumnus->profile_image) : asset('assets/default-user-profile-image.svg') }}" alt="Graduate Profile Picture"
+                    class="w-11 h-11 rounded-full object-cover">
                 <div>
                     <h4 class="text-lg font-semibold">{{ $alumnus->name }}</h4>
                     @if($alumnus->employments->isNotEmpty())

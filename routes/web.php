@@ -7,6 +7,7 @@ use App\Http\Controllers\EducationController;
 use App\Http\Controllers\EmploymentController;
 use App\Http\Controllers\InstitutionController;
 use App\Http\Controllers\LecturerController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProgrammeController;
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/alumni-directory', [AlumniController::class, 'index'])->name('alumni_directory');
     Route::get('/institutions', [InstitutionController::class, 'index'])->name('institutions');
     Route::get('/lecturers', [LecturerController::class, 'index'])->name('lecturers');
+    Route::get('/profile/{id}', [ProfileController::class, 'index'])->name('profile');
 
     Route::prefix('api')->group(function () {
         Route::prefix('education')->group(function () {
@@ -58,6 +60,10 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('programmes')->group(function () {
             Route::get('/get-programmes-by-institution-id', [ProgrammeController::class, 'getAllProgrammes'])->name('programmes.getProgrammesByInstitutionId');
+        });
+
+        Route::prefix('profile')->group(function () {
+            Route::put('/', [ProfileController::class, 'updateProfile'])->name('profile.update');
         });
     });
 });
