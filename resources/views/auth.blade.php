@@ -22,13 +22,17 @@
                 <p>Alumni Network & Management Portal</p>
             </div>
 
+            @if (session('success'))
+                <div class="alert alert-success">
+                    <p>{{ session('success') }}</p>
+                </div>
+            @endif
+
             @if ($errors->any())
                 <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
+                    @foreach ($errors->all() as $error)
+                        <p>{{ $error }}</p>
+                    @endforeach
                 </div>
             @endif
 
@@ -57,11 +61,11 @@
                         </div>
                     </div>
 
-                    <div class="text-right mb-4">
-                        <a href="" class="cursor-pointer text-blue-600 hover:underline">Forgot password?</a>
-                    </div>
-
                     <button type="submit" class="btn btn-primary">Login</button>
+
+                    <div class="text-center mt-4">
+                        <a href="{{ route('auth.forgot_password_form') }}" class="cursor-pointer text-indigo-600 hover:text-indigo-800 transition duration-200 underline">Forgot Password?</a>
+                    </div>
                 </form>
 
                 <form action="{{ route('register') }}" method="post" id="register-form" class="hidden">
@@ -109,7 +113,7 @@
                     </div>
 
                     <div class="text-right mb-4">
-                        <a href="" class="cursor-pointer text-blue-600 hover:underline">Forgot password?</a>
+                        <a href="{{ route('auth.forgot_password_form') }}" class="cursor-pointer text-indigo-600 hover:text-indigo-800 transition duration-200 underline">Forgot Password?</a>
                     </div>
 
                     <button type="submit" class="btn btn-primary">Register</button>

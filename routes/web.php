@@ -13,8 +13,16 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
     Route::get('/auth', [AuthController::class, 'showAuthForm'])->name('auth.form');
+    Route::get('/forgot-password', [AuthController::class, 'forgotPasswordForm'])->name('auth.forgot_password_form');
+
     Route::post('/login', [AuthController::class, 'login'])->name('login');
     Route::post('/register', [AuthController::class, 'register'])->name('register');
+
+    Route::middleware('throttle:password-recovery')->group(function () {
+        Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->name('forgot_password');
+        Route::post('/verify', [AuthController::class, 'verifyCode'])->name('verify_code');
+        Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('reset_password');
+    });
 });
 
 Route::middleware('auth')->group(function () {
