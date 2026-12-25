@@ -22,6 +22,11 @@ class AppConstants
         'PART_TIME' => 'Part-time',
         'SELF_EMPLOYED' => 'Self-employed',
         'INTERN' => 'Intern',
-        'RETIRED' => 'Retired',
+    ];
+
+    public const ROLES = [
+        'ADMIN' => 'Admin',
+        'LECTURER' => 'Lecturer',
+        'ALUMNI' => 'Alumni'
     ];
 }

@@ -21,6 +21,8 @@ class EmploymentFactory extends Factory
     {
         return [
             'company_name' => $this->faker->company(),
+            'state' => $this->faker->word(),
+            'country' => $this->faker->country(),
             'job_title' => $this->faker->jobTitle(),
             'start_month' => $this->faker->numberBetween(1, 12),
             'start_year' => $this->faker->numberBetween(2000, 2024),

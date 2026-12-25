@@ -21,6 +21,14 @@
                     <input type="text" class="form-control" name="company_name" id="company_name" placeholder="Company Name" value="{{ old('company_name') }}" required>
                 </div>
                 <div class="input-group">
+                    <label for="state" class="font-semibold text-slate-500">State</label>
+                    <input type="text" class="form-control" name="state" id="state" placeholder="State" value="{{ old('state') }}" required>
+                </div>
+                <div class="input-group">
+                    <label for="country" class="font-semibold text-slate-500">Country</label>
+                    <input type="text" class="form-control" name="country" id="country" placeholder="Country" value="{{ old('country') }}" required>
+                </div>
+                <div class="input-group">
                     <label for="job_title" class="font-semibold text-slate-500">Job Title</label>
                     <input type="text" class="form-control" name="job_title" id="job_title" placeholder="Job Title" value="{{ old('job_title') }}" required>
                 </div>
@@ -71,6 +79,14 @@
                 <div class="input-group">
                     <label for="edit-company_name" class="font-semibold text-slate-500">Company Name</label>
                     <input type="text" class="form-control" name="company_name" id="edit-company_name" placeholder="Company Name" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-state" class="font-semibold text-slate-500">State</label>
+                    <input type="text" class="form-control" name="state" id="edit-state" placeholder="State" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-country" class="font-semibold text-slate-500">Country</label>
+                    <input type="text" class="form-control" name="country" id="edit-country" placeholder="Country" required>
                 </div>
                 <div class="input-group">
                     <label for="edit-job_title" class="font-semibold text-slate-500">Job Title</label>
@@ -157,7 +173,8 @@
                             <td class="py-4 text-center text-slate-600">
                                 <div class="flex justify-evenly items-center">
                                     <button type="button" class="edit-employment-button cursor-pointer" data-employment-id="{{ $employment->id }}" data-company-name="{{ $employment->company_name }}"
-                                        data-job-title="{{ $employment->job_title }}" data-employment-status="{{ $employment->employment_status }}" data-start-month="{{ $employment->start_month }}"
+                                        data-state="{{ $employment->state }}" data-country="{{ $employment->country }}" data-job-title="{{ $employment->job_title }}"
+                                        data-employment-status="{{ $employment->employment_status }}" data-start-month="{{ $employment->start_month }}"
                                         data-start-year="{{ $employment->start_year }}" data-end-month="{{ $employment->end_month }}" data-end-year="{{ $employment->end_year }}"><i
                                             class="fa-solid fa-pen-to-square"></i></button>
                                     <button type="button" class="delete-employment-button cursor-pointer" data-employment-id="{{ $employment->id }}"
@@ -189,6 +206,8 @@
             $('.edit-employment-button').click(function () {
                 const data = $(this).data();
                 $('#edit-company_name').val(data.companyName);
+                $('#edit-state').val(data.state);
+                $('#edit-country').val(data.country);
                 $('#edit-job_title').val(data.jobTitle);
                 $('#edit-employment_status').val(data.employmentStatus);
                 $('#edit-start_month').val(data.startMonth);

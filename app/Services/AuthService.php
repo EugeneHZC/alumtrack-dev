@@ -9,6 +9,7 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Random\Randomizer;
 
 class AuthService
@@ -70,16 +71,17 @@ class AuthService
         Cache::put('reset_password_' . $email, $code, now()->addMinutes(2));
     }
 
-    public function verifyCode(string $email, string $code): bool
+    public function verifyCode(string $email, string $code): ?string
     {
         $key = 'reset_password_' . $email;
         $correctCode = Cache::get($key);
 
-        if ($correctCode && $correctCode == $code) {
-            Cache::forget($key);
+        if (!$correctCode || $correctCode != $code) {
+            return null;
         }
 
-        return isset($correctCode) && $correctCode == $code;
+        Cache::forget($key);
+        return Str::random(40);
     }
 
     public function resetPassword(string $email, string $password)

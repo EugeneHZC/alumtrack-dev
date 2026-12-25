@@ -17,11 +17,18 @@
             </div>
         </div>
 
+        <select name="institution" id="institution" class="form-control mt-5 bg-white">
+            <option value="">All Institutions</option>
+            @foreach ($institutions as $institution)
+                <option value="{{ $institution->id }}">{{ $institution->name }}</option>
+            @endforeach
+        </select>
+
         <div class="my-5 md:grid md:grid-cols-3 flex flex-col gap-3">
             <div class="card">
                 <div>
                     <p class="card-title">TOTAL INSTITUTIONS</p>
-                    <p class="card-stats">{{ $totalInstitutions }}</p>
+                    <p class="card-stats" id="total-institutions-label">0</p>
                 </div>
                 <div class="p-4 text-red-700 rounded-2xl bg-red-100 w-fit">
                     <i class="fa-solid fa-school"></i>
@@ -31,7 +38,7 @@
             <div class="card">
                 <div>
                     <p class="card-title">TOTAL ALUMNI</p>
-                    <p class="card-stats">{{ $totalAlumni }}</p>
+                    <p class="card-stats" id="total-alumni-label">0</p>
                 </div>
                 <div class="p-4 text-blue-700 rounded-2xl bg-blue-100 w-fit">
                     <i class="fa-duotone fa-solid fa-user-graduate"></i>
@@ -41,7 +48,7 @@
             <div class="card">
                 <div>
                     <p class="card-title">EMPLOYMENT RATE</p>
-                    <p class="card-stats">{{ round($employmentRate, 2) }}%</p>
+                    <p class="card-stats" id="employment-rate-label">0%</p>
                 </div>
                 <div class="p-4 text-green-700 rounded-2xl bg-green-100 w-fit">
                     <i class="fa-solid fa-briefcase"></i>
@@ -49,7 +56,7 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-5">
+        <div class="grid grid-cols-1 gap-5">
             <div class="card mb-5 flex flex-col gap-5 h-fit">
                 <h3 class="font-bold text-lg mb-3 text-center">Employment Status Chart</h3>
                 <canvas id="employment-pie-chart"></canvas>
@@ -57,23 +64,27 @@
 
             <div class="card mb-5 items-start">
                 <table class="border-collapse w-full">
-                    <caption class="font-bold text-lg mb-5">Profile to Update</caption>
+                    <caption class="font-bold text-lg mb-5">Alumni Employments</caption>
                     <thead>
                         <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
-                            <th class="pb-3">Name</th>
-                            <th class="pb-3 text-center">Last Updated</th>
+                            <th class="pb-3">Company Name</th>
+                            <th class="pb-3">Location</th>
+                            <th class="pb-3">Job Title</th>
+                            <th class="pb-3 text-center">Year Entered</th>
+                            <th class="pb-3 text-center">Year Quit</th>
+                            <th class="pb-3 text-center">Employment Status</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-slate-100 text-sm">
-                        @foreach ($alumniProfile as $alumni)
-                            <tr>
-                                <td class="py-4" id="name">{{ $alumni->name }}</td>
-                                <td class="py-4 text-center" id="last-updated">{{ $alumni->updated_at->format('d-m-Y') }}</td>
-                            </tr>
-                        @endforeach
+                    <tbody class="divide-y divide-slate-100 text-sm" id="employments-list">
                     </tbody>
                 </table>
             </div>
+        </div>
+
+        <div class="card flex flex-col">
+            <label for="report" class="font-bold text-lg">AI Insight</label>
+            <textarea name="report" id="report" class="form-control my-4 resize-none" rows="10" readonly></textarea>
+            <button class="btn btn-primary" id="generate-report-btn" type="button">Generate Insight</button>
         </div>
     </div>
 @endsection
@@ -83,16 +94,96 @@
 
     <script>
         $(document).ready(function () {
-            new Chart($('#employment-pie-chart'), {
-                type: "pie",
-                data: {
-                    labels: ["Employed", "Unemployed"],
-                    datasets: [{
-                        data: [20, 10],
-                        backgroundColor: ['#16a34a', '#e2e8f0'],
-                    }]
-                }
-            })
+            let pieChart;
+
+            fetchStatistics();
+
+            $('#institution').on('change', function () {
+                $(this).prop('disabled', true);
+                fetchStatistics($(this).val());
+            });
+
+            $('#generate-report-btn').on('click', function (e) {
+                e.preventDefault();
+                $('#generate-report-btn').prop('disabled', true);
+
+                $.ajax({
+                    method: "POST",
+                    url: "{{ route('generate_report') }}",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        institution_id: $('#institution').val()
+                    },
+                    success: function (data) {
+                        $('#report').val(data.report);
+                        $('#generate-report-btn').prop('disabled', false);
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.error(xhr.responseJSON?.message);
+                        alert('Oops! Something went wrong.');
+                        $('#generate-report-btn').prop('disabled', false);
+                    }
+                })
+            });
+
+            function fetchStatistics(institutionId = '') {
+                $.ajax({
+                    method: "GET",
+                    url: "{{ route('dashboard_statistics') }}",
+                    data: {
+                        institution_id: institutionId
+                    },
+                    success: function (data) {
+                        $('#institution').prop('disabled', false);
+                        updateStatisticsDisplay(data.data);
+                    }
+                })
+            }
+
+            function updateStatisticsDisplay(data) {
+                // update card labels
+                $('#total-institutions-label').text(data.totalInstitutions);
+                $('#total-alumni-label').text(data.totalAlumni);
+                $('#employment-rate-label').text(Number(data.employmentRate).toFixed(2) + '%');
+
+                // update pie chart
+                const employmentStatusCount = data.employmentStatusCount;
+                const status = Object.keys(employmentStatusCount);
+                const count = Object.values(employmentStatusCount);
+
+                pieChart?.destroy();
+
+                pieChart = new Chart($('#employment-pie-chart'), {
+                    type: "pie",
+                    data: {
+                        labels: status,
+                        datasets: [{
+                            data: count,
+                            backgroundColor: ['#4f46e5', '#16a34a', '#f59e0b', '#ef4444', '#0ea5e9', '#94a3b8'],
+                        }]
+                    }
+                });
+
+                // update profiles to update list
+                const list = $('#employments-list');
+                list.empty();
+
+                data.alumniEmployments.forEach(employment => {
+                    if (employment[0]) {
+                        employment.forEach(e => {
+                            console.log(e);
+                            list.append('<tr>' +
+                                '<td class="py-4">' + e.company_name + '</td>' +
+                                '<td class="py-4">' + e.state + ', ' + e.country + '</td>' +
+                                '<td class="py-4">' + e.job_title + '</td>' +
+                                '<td class="py-4 text-center">' + e.start_year + '</td>' +
+                                '<td class="py-4 text-center">' + (e.end_year ?? '-') + '</td>' +
+                                '<td class="py-4 text-center">' + e.employment_status + '</td>' +
+                                '</tr>');
+                        });
+                    }
+                });
+            }
         });
     </script>
 @endsection

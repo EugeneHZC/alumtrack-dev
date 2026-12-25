@@ -62,6 +62,7 @@
 
                 <form action="{{ route('reset_password') }}" method="post" id="reset-password-form" class="hidden">
                     @csrf
+                    <input type="hidden" id="token" name="token">
                     <div class="mb-5">
                         <h2 class="text-lg font-bold">Reset Password</h2>
                         <p class="text-slate-500">Enter your new password and confirm password.</p>
@@ -100,10 +101,12 @@
 
 <script>
     $(document).ready(function () {
-        if ("{{ old('isVerified') }}") {
+        if ("{{ old('token') }}") {
             $('#forgot-password-form').toggleClass('hidden');
             $('#reset-password-form').toggleClass('hidden');
+            $('#token').val("{{ old('token') }}");
         }
+
         function togglePasswordVisibility(passwordFieldId, showPasswordBtnId, showPasswordBtnIconId) {
             var passwordInput = $(passwordFieldId);
             var passwordFieldType = passwordInput.attr('type');
@@ -191,9 +194,10 @@
                     _token: "{{ csrf_token() }}"
                 },
                 success: function (data) {
-                    if (data.isVerified) {
+                    if (data.token) {
                         $('#forgot-password-form').toggleClass('hidden');
                         $('#reset-password-form').toggleClass('hidden');
+                        $('#token').val(data.token);
                     } else {
                         alert('Incorrect verification code or verification code expired.');
                     }

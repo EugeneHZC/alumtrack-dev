@@ -37,6 +37,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile/{id}', [ProfileController::class, 'index'])->name('profile');
 
     Route::prefix('api')->group(function () {
+        Route::get('/dashboard-statistics', [DashboardController::class, 'fetchStatisticsReturnJson'])->name('dashboard_statistics');
+        Route::post('/generate-report', [DashboardController::class, 'generateReport'])->name('generate_report');
+
         Route::prefix('education')->group(function () {
             Route::post('/education-history', [EducationController::class, 'addEducation'])->name('education.add');
             Route::put('/education-history/{id}', [EducationController::class, 'updateEducation'])->name('education.update');

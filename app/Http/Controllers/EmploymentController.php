@@ -33,6 +33,8 @@ class EmploymentController extends Controller
         try {
             $validatedData = $request->validate([
                 'company_name' => 'required|string|max:255',
+                'state' => 'required|string|max:255',
+                'country' => 'required|string|max:255',
                 'job_title' => 'required|string|max:255',
                 'start_month' => 'required|integer|min:1|max:12',
                 'start_year' => 'required|integer|min:1900|max:' . date('Y'),
@@ -50,6 +52,8 @@ class EmploymentController extends Controller
 
             $this->employmentService->createEmployment([
                 'company_name' => $validatedData['company_name'],
+                'state' => $validatedData['state'],
+                'country' => $validatedData['country'],
                 'job_title' => $validatedData['job_title'],
                 'start_month' => $validatedData['start_month'],
                 'start_year' => $validatedData['start_year'],
@@ -69,6 +73,8 @@ class EmploymentController extends Controller
         try {
             $validatedData = $request->validate([
                 'company_name' => 'required|string|max:255',
+                'state' => 'required|string|max:255',
+                'country' => 'required|string|max:255',
                 'job_title' => 'required|string|max:255',
                 'start_month' => 'required|integer|min:1|max:12',
                 'start_year' => 'required|integer|min:1900|max:' . date('Y'),
@@ -86,6 +92,8 @@ class EmploymentController extends Controller
 
             $this->employmentService->updateEmploymentById($id, [
                 'company_name' => $validatedData['company_name'],
+                'state' => $validatedData['state'],
+                'country' => $validatedData['country'],
                 'job_title' => $validatedData['job_title'],
                 'start_month' => $validatedData['start_month'],
                 'start_year' => $validatedData['start_year'],

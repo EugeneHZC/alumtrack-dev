@@ -21,7 +21,7 @@
 
 @layer components {
     .form-control {
-        @apply block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:bg-gray-100 transition duration-400;
+        @apply block w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30 disabled:bg-gray-100 transition duration-400 bg-white;
     }
 
     .input-label {

@@ -12,6 +12,8 @@ class Employment extends Model
 
     protected $fillable = [
         'company_name',
+        'state',
+        'country',
         'job_title',
         'start_month',
         'start_year',

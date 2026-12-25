@@ -18,6 +18,8 @@ class EmploymentService
     {
         $employmentExists = Employment::where('user_id', $userId)
             ->where('company_name', $data['company_name'])
+            ->where('state', $data['state'])
+            ->where('country', $data['country'])
             ->where('job_title', $data['job_title'])
             ->where('start_month', $data['start_month'])
             ->where('start_year', $data['start_year'])
@@ -30,6 +32,8 @@ class EmploymentService
 
         $employment = Employment::create([
             'company_name' => $data['company_name'],
+            'state' => $data['state'],
+            'country' => $data['country'],
             'job_title' => $data['job_title'],
             'start_month' => $data['start_month'],
             'start_year' => $data['start_year'],
@@ -54,6 +58,8 @@ class EmploymentService
 
         $employment->update([
             'company_name' => $data['company_name'],
+            'state' => $data['state'],
+            'country' => $data['country'],
             'job_title' => $data['job_title'],
             'start_month' => $data['start_month'],
             'start_year' => $data['start_year'],

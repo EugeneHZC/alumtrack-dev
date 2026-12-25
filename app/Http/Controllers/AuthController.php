@@ -98,13 +98,18 @@ class AuthController extends Controller
                 'code' => 'required|string|min:6|max:6',
             ]);
 
-            $isVerified = $this->authService->verifyCode($validatedData['email'], $validatedData['code']);
+            $token = $this->authService->verifyCode($validatedData['email'], $validatedData['code']);
 
-            if ($isVerified) {
-                session(['email' => $validatedData['email']]);
+            if ($token) {
+                session([
+                    'reset_password_' . $token => [
+                        'email' => $validatedData['email'],
+                        'expires_at' => now()->addMinutes(10)->timestamp,
+                    ]
+                ]);
             }
 
-            return response()->json(['isVerified' => $isVerified]);
+            return response()->json(['token' => $token]);
         } catch (Exception $e) {
             return response()->json(['error' => $e->getMessage()]);
         }
@@ -115,24 +120,30 @@ class AuthController extends Controller
     {
         try {
             $validatedData = $request->validate([
-                'password' => 'required|string|max:255|confirmed'
+                'password' => 'required|string|max:255|confirmed',
+                'token' => 'required|string|max:40'
             ]);
 
-            $email = session('email');
+            $session = session('reset_password_' . $validatedData['token']);
 
-            if (!$email) {
-                throw new Exception('Verification expired.', Response::HTTP_NOT_FOUND);
+            if (!$session) {
+                throw new Exception('Verification email not found in session.', Response::HTTP_NOT_FOUND);
             }
 
-            $this->authService->resetPassword($email, $validatedData['password']);
-            session()->forget('email');
+            if ($session['expires_at'] < now()->timestamp) {
+                throw new Exception('Verification session expired.', Response::HTTP_FORBIDDEN);
+            }
+
+            $this->authService->resetPassword($session['email'], $validatedData['password']);
+            session()->forget('reset_password_' . $validatedData['token']);
+
             return redirect()->route('auth.form')->with(['success' => 'Password reset successfully.']);
         } catch (Exception $e) {
-            if (session('email')) {
-                return redirect()->back()->withInput(['isVerified' => true])->withErrors($e->getMessage());
+            if (in_array($e->getCode(), [Response::HTTP_NOT_FOUND, Response::HTTP_FORBIDDEN])) {
+                return redirect()->back()->withErrors($e->getMessage());
             }
 
-            return redirect()->back()->withInput(['isVerified' => false])->withErrors($e->getMessage());
+            return redirect()->back()->withInput()->withErrors($e->getMessage());
         }
     }
 
