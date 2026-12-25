@@ -64,7 +64,7 @@ class EmploymentController extends Controller
 
             return redirect()->back()->with('success', 'Employment history added successfully.');
         } catch (Exception $e) {
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -104,7 +104,7 @@ class EmploymentController extends Controller
 
             return redirect()->back()->with('success', 'Employment history updated successfully.');
         } catch (Exception $e) {
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 

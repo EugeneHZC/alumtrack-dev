@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/alumni-directory', [AlumniController::class, 'index'])->name('alumni_directory');
     Route::get('/institutions', [InstitutionController::class, 'index'])->name('institutions');
     Route::get('/lecturers', [LecturerController::class, 'index'])->name('lecturers');
+    Route::get('/programmes', [ProgrammeController::class, 'index'])->name('programmes');
     Route::get('/profile/{id}', [ProfileController::class, 'index'])->name('profile');
 
     Route::prefix('api')->group(function () {
@@ -71,6 +72,9 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('programmes')->group(function () {
             Route::get('/get-programmes-by-institution-id', [ProgrammeController::class, 'getAllProgrammes'])->name('programmes.getProgrammesByInstitutionId');
+            Route::post('/', [ProgrammeController::class, 'addProgramme'])->name('programmes.add');
+            Route::put('/{id}', [ProgrammeController::class, 'updateProgramme'])->name('programmes.update');
+            Route::delete('/{id}', [ProgrammeController::class, 'deleteProgramme'])->name('programmes.delete');
         });
 
         Route::prefix('profile')->group(function () {

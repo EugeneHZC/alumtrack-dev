@@ -163,10 +163,18 @@
                     email: $('#email').val()
                 },
                 success: function (data) {
-                    //
+                    if (data.status == 'failed') {
+                        alert(data.error);
+                        $('#send-btn').prop('disabled', false);
+                        $('#send-btn').text('Send');
+                        clearInterval(timer);
+                    }
                 },
                 error: function (xhr, textStatus, errorThrown) {
                     console.error(xhr.responseJSON);
+                    $('#send-btn').prop('disabled', false);
+                    $('#send-btn').text('Send');
+                    clearInterval(timer);
                 }
             })
         });

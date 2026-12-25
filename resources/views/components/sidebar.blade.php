@@ -30,6 +30,9 @@
                 <li class="nav-link {{ request()->routeIs('lecturers') ? 'active-nav-link' : '' }}">
                     <i class="fa-solid fa-user-graduate"></i><a href="{{ route('lecturers') }}">Lecturers</a>
                 </li>
+                <li class="nav-link {{ request()->routeIs('programmes') ? 'active-nav-link' : '' }}">
+                    <i class="fa-solid fa-book"></i><a href="{{ route('programmes') }}">Programmes</a>
+                </li>
             @endif
             <li class="nav-link {{ request()->routeIs('profile') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-circle-user"></i><a href="{{ route('profile', ['id' => auth()->id()]) }}">Profile</a>

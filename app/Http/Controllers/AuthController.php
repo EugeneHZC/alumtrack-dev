@@ -82,11 +82,12 @@ class AuthController extends Controller
 
             $this->authService->forgotPassword($validatedData['email']);
 
+            return response()->json(['status' => 'success', 'statusCode' => Response::HTTP_OK]);
         } catch (Exception $e) {
             report($e);
+            return response()->json(['status' => 'failed', 'error' => $e->getMessage(), 'statusCode' => Response::HTTP_NOT_FOUND]);
         }
 
-        return response()->json(['status' => 'success', 'statusCode' => Response::HTTP_OK]);
     }
 
     // used to verify the code sent
