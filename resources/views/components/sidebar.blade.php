@@ -17,13 +17,18 @@
             <li class="nav-link {{ request()->routeIs('education_history') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-graduation-cap"></i><a href="{{ route('education_history') }}">Education History</a>
             </li>
+            @if (auth()->user()->hasRoles(['Admin', 'Lecturer']))
+                <li class="nav-link {{ request()->routeIs('education_verification') ? 'active-nav-link' : '' }}">
+                    <i class="fa-solid fa-circle-check"></i><a href="{{ route('education_verification') }}">Education Verification</a>
+                </li>
+            @endif
             <li class="nav-link {{ request()->routeIs('employment_journey') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-briefcase"></i><a href="{{ route('employment_journey') }}">Employment Journey</a>
             </li>
             <li class="nav-link {{ request()->routeIs('alumni_directory') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-users"></i><a href="{{ route('alumni_directory') }}">Alumni Directory</a>
             </li>
-            @if (auth()->user()->hasRole('admin'))
+            @if (auth()->user()->hasRole('Admin'))
                 <li class="nav-link {{ request()->routeIs('institutions') ? 'active-nav-link' : '' }}">
                     <i class="fa-solid fa-school"></i><a href="{{ route('institutions') }}">Institutions</a>
                 </li>

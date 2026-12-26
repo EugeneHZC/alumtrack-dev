@@ -165,7 +165,7 @@
                         <th class="pb-3">Degree</th>
                         <th class="pb-3">Major</th>
                         <th class="pb-3 text-center">Graduation Year</th>
-                        <th class="pb-3 text-center">GPA</th>
+                        <th class="pb-3 text-center">CGPA</th>
                         <th class="pb-3 text-center">Actions</th>
                     </tr>
                 </thead>

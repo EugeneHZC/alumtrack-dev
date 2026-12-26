@@ -3,59 +3,64 @@
 namespace App\Http\Controllers;
 
 use App\Constants\AppConstants;
-use App\Models\Education;
-use App\Models\Institution;
 use App\Services\EducationService;
+use App\Services\InstitutionService;
 use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class EducationController extends Controller
 {
     public function __construct(
-        private readonly EducationService $educationService
+        private readonly EducationService $educationService,
+        private readonly InstitutionService $institutionService
     ) {
     }
 
-    private function validateMonthYear(int $start, int $end): bool
+    private function validateMonthYear(?int $startMonth, ?int $endMonth, int $startYear, int $endYear): bool
     {
-        return $start <= $end;
+        if ($startYear !== $endYear) {
+            return $startYear < $endYear;
+        }
+
+        return !$startMonth || !$endMonth || $startMonth <= $endMonth;
     }
 
-    public function index()
+    public function index(): View
     {
-        $educationHistory = Education::where('user_id', auth()->id())
-            ->orderByDesc('end_year')
-            ->get();
+        $educationHistory = $this->educationService->getEducationByUserId(auth()->id());
         $degree = AppConstants::DEGREE;
-        $institutions = Institution::all();
+        $institutions = $this->institutionService->getAllInstitutions();
 
         return view('education_history', compact('educationHistory', 'degree', 'institutions'));
+    }
+
+    public function educationVerificationIndex()
+    {
+        $institutions = $this->institutionService->getInstitutionsByUser(auth()->id());
+        $education = $this->educationService->getEducationForStaff(auth()->id());
+        return view('education_verification', compact('institutions', 'education'));
     }
 
     public function addEducation(Request $request): RedirectResponse
     {
         try {
             $validatedData = $request->validate([
-                'institution' => 'required|int|exists:institutions,id',
                 'degree' => 'required|string|max:255|in:' . implode(',', array_values(AppConstants::DEGREE)),
                 'start_month' => 'nullable|int|min:1|max:12',
                 'end_month' => 'nullable|int|min:1|max:12',
                 'start_year' => 'required|int|min:1900|max:' . date('Y'),
                 'end_year' => 'required|int|min:1900|max:' . date('Y'),
                 'programme' => 'required|int|exists:programmes,id',
-                'cgpa' => 'required|numeric|between:0.00,4.00'
+                'cgpa' => 'required|numeric|between:0,4'
             ]);
 
-            if (
-                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
-                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
-            ) {
-                return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
+            if (!$this->validateMonthYear($validatedData['start_month'] ??, $validatedData['end_month'] ??, $validatedData['start_year'], $validatedData['end_year'])) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'End month year must be after start month year.']);
             }
 
             $this->educationService->createEducation([
-                'institution_id' => $validatedData['institution'],
                 'degree' => $validatedData['degree'],
                 'start_month' => $validatedData['start_month'] ?? null,
                 'end_month' => $validatedData['end_month'] ?? null,
@@ -69,7 +74,7 @@ class EducationController extends Controller
 
             return redirect()->back()->with('success', 'Education history added successfully.');
         } catch (Exception $e) {
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -77,25 +82,20 @@ class EducationController extends Controller
     {
         try {
             $validatedData = $request->validate([
-                'institution' => 'required|int|exists:institutions,id',
                 'degree' => 'required|string|max:255|in:' . implode(',', array_values(AppConstants::DEGREE)),
                 'start_month' => 'nullable|int|min:1|max:12',
                 'end_month' => 'nullable|int|min:1|max:12',
                 'start_year' => 'required|int|min:1900|max:' . date('Y'),
                 'end_year' => 'required|int|min:1900|max:' . date('Y'),
                 'programme' => 'required|int|exists:programmes,id',
-                'cgpa' => 'required|numeric|between:0.00,4.00'
+                'cgpa' => 'required|numeric|between:0,4'
             ]);
 
-            if (
-                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
-                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
-            ) {
-                return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
+            if (!$this->validateMonthYear($validatedData['start_month'] ??, $validatedData['end_month'] ??, $validatedData['start_year'], $validatedData['end_year'])) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'End month year must be after start month year.']);
             }
 
             $this->educationService->updateEducation([
-                'institution_id' => $validatedData['institution'],
                 'degree' => $validatedData['degree'],
                 'start_month' => $validatedData['start_month'] ?? null,
                 'end_month' => $validatedData['end_month'] ?? null,
@@ -107,7 +107,7 @@ class EducationController extends Controller
 
             return redirect()->back()->with('success', 'Education history updated successfully.');
         } catch (Exception $e) {
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
     public function deleteEducation(int $id): RedirectResponse
@@ -116,6 +116,28 @@ class EducationController extends Controller
             $this->educationService->deleteEducation($id, auth()->id());
 
             return redirect()->back()->with('success', 'Education history deleted successfully.');
+        } catch (Exception $e) {
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    public function approveEducation(int $id): RedirectResponse
+    {
+        try {
+            $this->educationService->verifyEducation($id, auth()->id(), AppConstants::VERIFICATION_STATUS['VERIFIED']);
+
+            return redirect()->back()->with('success', 'Education record verified successfully.');
+        } catch (Exception $e) {
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    public function rejectEducation(int $id): RedirectResponse
+    {
+        try {
+            $this->educationService->verifyEducation($id, auth()->id(), AppConstants::VERIFICATION_STATUS['REJECTED']);
+
+            return redirect()->back()->with('success', 'Education record rejected successfully.');
         } catch (Exception $e) {
             return redirect()->back()->withErrors(['error' => $e->getMessage()]);
         }

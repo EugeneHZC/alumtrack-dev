@@ -12,6 +12,11 @@ use Illuminate\Support\Facades\DB;
 
 class InstitutionService
 {
+    public function getAllInstitutions(): Collection
+    {
+        return Institution::all();
+    }
+
     public function getInstitutionsByUser(int $userId): Collection
     {
         return Institution::whereHas('admins', function ($query) use ($userId) {

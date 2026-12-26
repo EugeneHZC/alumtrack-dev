@@ -30,6 +30,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/education-history', [EducationController::class, 'index'])->name('education_history');
+    Route::get('/education-verification', [EducationController::class, 'educationVerificationIndex'])->name('education_verification');
     Route::get('/employment-journey', [EmploymentController::class, 'index'])->name('employment_journey');
     Route::get('/alumni-directory', [AlumniController::class, 'index'])->name('alumni_directory');
     Route::get('/institutions', [InstitutionController::class, 'index'])->name('institutions');
@@ -43,6 +44,8 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('education')->group(function () {
             Route::post('/education-history', [EducationController::class, 'addEducation'])->name('education.add');
+            Route::post('/approve-education/{id}', [EducationController::class, 'approveEducation'])->name('education.approve');
+            Route::post('/reject-education/{id}', [EducationController::class, 'rejectEducation'])->name('education.reject');
             Route::put('/education-history/{id}', [EducationController::class, 'updateEducation'])->name('education.update');
             Route::delete('/education-history/{id}', [EducationController::class, 'deleteEducation'])->name('education.delete');
         });

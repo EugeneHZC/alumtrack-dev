@@ -30,9 +30,14 @@ class User extends Authenticatable
         'password',
     ];
 
-    public function hasRole(string $name): bool
+    public function hasRole(string $role): bool
     {
-        return $this->institutionRoles()->where('name', $name)->exists();
+        return $this->institutionRoles()->where('name', $role)->exists();
+    }
+
+    public function hasRoles(array $roles): bool
+    {
+        return $this->institutionRoles()->whereIn('name', $roles)->exists();
     }
 
     public function institutionRoles(): BelongsToMany
