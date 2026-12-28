@@ -4,6 +4,12 @@
 
 @section('content')
     <div>
+        @if (session('success'))
+            <div class="bg-green-100 text-green-700 rounded-2xl px-4 py-3 mb-5">
+                {{ session('success') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="text-red-700 text-sm bg-red-300 mb-3 p-4 rounded-xl">
                 @foreach ($errors->all() as $error)
@@ -87,20 +93,6 @@
             </form>
         </x-form-modal>
 
-        <!-- Delete Modal -->
-        <x-form-modal id="delete-programme-modal" title="Delete Programme">
-            <form action="" method="post" id="delete-programme-form">
-                @csrf
-                @method('DELETE')
-                <p>Are you sure you want to delete this programme record?</p>
-                <hr class="text-slate-300 my-5">
-                <div class="flex justify-end gap-2">
-                    <button class="btn btn-secondary w-fit cancel-btn" type="button">Cancel</button>
-                    <button class="btn btn-primary w-fit confirm-btn" type="submit">Confirm</button>
-                </div>
-            </form>
-        </x-form-modal>
-
         <div class="bg-white p-6 flex justify-between items-center rounded-2xl mb-5">
             <div>
                 <h2 class="text-xl font-bold">Programme Details</h2>
@@ -145,8 +137,8 @@
                 <tbody class="divide-y divide-slate-100 text-sm" id="programmes-table-list">
                     @foreach ($programmes as $programme)
                         <tr>
-                            <td class="py-4" id="programme-name">{{ $programme->name }}</td>
-                            <td class="py-4" id="programme-code">{{ $programme->code }}</td>
+                            <td class="py-4 font-semibold" id="programme-name">{{ $programme->name }}</td>
+                            <td class="py-4 font-semibold" id="programme-code">{{ $programme->code }}</td>
                             <td class="py-4">{{ $programme->faculty->institution->name }}</td>
                             <td class="py-4">{{ $programme->faculty->name }}</td>
                             <td class="py-4 text-center text-slate-600">
@@ -155,7 +147,6 @@
                                         data-faculty-id="{{ $programme->faculty_id }}" data-institution-id="{{ $programme->faculty->institution_id }}">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </button>
-                                    <button class="cursor-pointer delete-btn" data-id="{{ $programme->id }}"><i class="fa-solid fa-trash"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -211,7 +202,7 @@
                         `${programme.name} ${programme.code}`.toLowerCase().includes(search)
                     )
                     .forEach(programme => {
-                        list.append('<tr><td class="py-4">' + programme.name + '</td>' +
+                        list.append('<tr><td class="py-4 font-semibold">' + programme.name + '</td>' +
                             '<td class="py-4 font-semibold">' + programme.code + '</td>' +
                             '<td class="py-4">' + programme.faculty.institution.name + '</td>' +
                             '<td class="py-4">' + programme.faculty.name + '</td>' +
@@ -222,7 +213,6 @@
                             '" data-faculty-id="' + programme.faculty_id +
                             '" data-institution-id="' + programme.faculty.institution_id +
                             '"><i class="fa-solid fa-pen-to-square"></i></button>' +
-                            '<button class="cursor-pointer delete-btn" data-id="' + programme.id + '"><i class="fa-solid fa-trash"></i></button>' +
                             '</div></td></tr>'
                         );
                     });
@@ -262,12 +252,6 @@
                 $('#edit-programme-modal #edit-name').val(data.name);
                 $('#edit-programme-modal #edit-code').val(data.code);
                 document.getElementById('edit-programme-modal').showModal();
-            });
-
-            $('.delete-btn').click(function (e) {
-                e.preventDefault();
-                $('#delete-programme-form').attr('action', "{{ route('programmes.delete', ['id' => ':id']) }}".replace(':id', $(this).data().id));
-                document.getElementById('delete-programme-modal').showModal();
             });
 
             $('#search-filter').on('input', function () {

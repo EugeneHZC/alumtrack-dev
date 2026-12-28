@@ -6,7 +6,6 @@ use App\Constants\AppConstants;
 use App\Models\Employment;
 use App\Models\Institution;
 use App\Models\User;
-use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
@@ -18,9 +17,15 @@ class DashboardService
     ) {
     }
 
-    private function getInstitutionIds(string $role): array
+    private function getInstitutionIdsArray(string $role, ?int $institutionId = null): array
     {
-        $user = User::find($this->userId) ?? throw new Exception('User not found with given ID.', Response::HTTP_NOT_FOUND);
+        if ($institutionId) {
+            $this->verifyInstitutionAccess($institutionId);
+            return [$institutionId];
+        }
+
+        $user = User::find($this->userId);
+        abort_if(!$user, Response::HTTP_NOT_FOUND, 'User not found with given ID.');
 
         $institutionIds = $user->institutionRoles()
             ->where('name', $role)
@@ -30,7 +35,7 @@ class DashboardService
         return $institutionIds;
     }
 
-    public function verifyInstitutionAccess(int $institutionId): void
+    private function verifyInstitutionAccess(int $institutionId): void
     {
         $isUserAdmin = User::whereHas('institutionRoles', function ($query) use ($institutionId) {
             $query->where('institution_roles.user_id', $this->userId)
@@ -38,18 +43,19 @@ class DashboardService
                 ->where('name', AppConstants::ROLES['ADMIN']);
         })->exists();
 
-        if (!$isUserAdmin) {
-            throw new Exception('Unauthorized access.', Response::HTTP_FORBIDDEN);
-        }
+        abort_if(!$isUserAdmin, Response::HTTP_FORBIDDEN, 'Unauthorized access.');
+    }
+
+    public function getInstitutionsByRoles(string $role): Collection
+    {
+        $institutionIds = $this->getInstitutionIdsArray($role);
+
+        return Institution::whereIn('id', $institutionIds)->get();
     }
 
     public function getTotalAlumni(?int $institutionId = null): int
     {
-        if ($institutionId) {
-            $this->verifyInstitutionAccess($institutionId);
-        }
-
-        $institutionIds = $institutionId ? [$institutionId] : $this->getInstitutionIds(AppConstants::ROLES['ADMIN']);
+        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
 
         return User::whereHas('institutionRoles', function ($query) use ($institutionIds) {
             $query->where('name', AppConstants::ROLES['ALUMNI'])
@@ -59,11 +65,7 @@ class DashboardService
 
     public function getEmploymentRate(?int $institutionId = null): float
     {
-        if ($institutionId) {
-            $this->verifyInstitutionAccess($institutionId);
-        }
-
-        $institutionIds = $institutionId ? [$institutionId] : $this->getInstitutionIds(AppConstants::ROLES['ADMIN']);
+        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
 
         $totalEmployments = User::whereHas('institutionRoles', function ($query) use ($institutionIds) {
             $query->where('name', AppConstants::ROLES['ALUMNI'])
@@ -86,22 +88,10 @@ class DashboardService
         return ($totalEmployments / $totalAlumni) * 100;
     }
 
-    public function getInstitutionsByRoles(string $role): Collection
-    {
-        $institutionIds = $this->getInstitutionIds($role);
-
-        return Institution::whereIn('id', $institutionIds)->get();
-    }
-
     public function getAlumniCountByEmploymentStatus(string $status, array $institutionIds): int
     {
-        $latestActiveEmploymentId = Employment::selectRaw('MAX(id)')
-            ->whereNull('end_year')
-            ->groupBy('user_id');
-
-        return User::whereHas('employments', function ($query) use ($latestActiveEmploymentId, $status) {
-            $query->whereIn('id', $latestActiveEmploymentId)
-                ->where('employment_status', $status);
+        return User::whereHas('latestEmployment', function ($query) use ($status) {
+            $query->where('employment_status', $status);
         })
             ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
                 $query->where('name', AppConstants::ROLES['ALUMNI'])
@@ -112,11 +102,7 @@ class DashboardService
 
     public function getAlumniEmployments(?int $institutionId = null): array
     {
-        if ($institutionId) {
-            $this->verifyInstitutionAccess($institutionId);
-        }
-
-        $institutionIds = $institutionId ? [$institutionId] : $this->getInstitutionIds(AppConstants::ROLES['ADMIN']);
+        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
 
         return User::with('employments')
             ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
@@ -130,24 +116,48 @@ class DashboardService
 
     public function getAlumniEducation(?int $institutionId = null): array
     {
-        if ($institutionId) {
-            $this->verifyInstitutionAccess($institutionId);
-        }
-
-        $institutionIds = $institutionId ? [$institutionId] : $this->getInstitutionIds(AppConstants::ROLES['ADMIN']);
+        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
 
         return User::with('education')
             ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
-                $query->whereIn('institution_roles.institution_id', $institutionIds);
+                $query->whereIn('institution_roles.institution_id', $institutionIds)
+                    ->where('name', AppConstants::ROLES['ALUMNI']);
             })
             ->get()
             ->pluck('education')
             ->toArray();
     }
 
-    public function generateReport(array $data): string
+    private function getTopFields(Collection $jobs, string $field)
     {
-        return Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
+        return $jobs->countBy($field)->sortDesc()->take(5);
+    }
+
+    public function generateReport(?int $institutionId = null): string
+    {
+        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
+
+        $alumni = User::with('latestEmployment')
+            ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
+                $query->where('name', AppConstants::ROLES['ALUMNI'])
+                    ->whereIn('institution_roles.institution_id', $institutionIds);
+            })
+            ->get();
+
+        $activeEmployment = $alumni->pluck('latestEmployment')->filter();
+
+        $data = [
+            'total_alumni' => $alumni->count(),
+            'with_active_employment' => $activeEmployment->count(),
+            'without_active_employment_record' => $alumni->count() - $activeEmployment->count(),
+            'status_breakdown' => $activeEmployment->countBy('employment_status'),
+            'top_job_titles' => $this->getTopFields($activeEmployment, 'job_title'),
+            'top_employers' => $this->getTopFields($activeEmployment, 'company_name'),
+            'top_states' => $this->getTopFields($activeEmployment, 'state'),
+            'top_countries' => $this->getTopFields($activeEmployment, 'country'),
+        ];
+
+        $text = Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
             ->timeout(60)
             ->retry(3, 2000)
             ->post(config('services.gemini.url'), [
@@ -168,7 +178,7 @@ class DashboardService
 
                                             Rules:
                                             - Do not invent or estimate any figures.
-                                            - Skip a section if there is no data for it.
+                                            - Skip a section if there is no data for it (write the title of that section with a no data message as its body).
                                             - Only mention a trend if the data covers at least two years.
                                             - Keep it under 400 words.
                                             - Do not put any special characters (e.g. ** to bold text or ### to put headings) as the report will not be presented in Markdown form
@@ -179,7 +189,10 @@ class DashboardService
                     ]
                 ]
             ])
-            ->throw()
             ->json('candidates.0.content.parts.0.text');
+
+        abort_if(!$text, Response::HTTP_BAD_GATEWAY, 'Report generation failed.');
+
+        return $text;
     }
 }

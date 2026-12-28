@@ -69,7 +69,6 @@ Route::middleware('auth')->group(function () {
         Route::prefix('lecturers')->group(function () {
             Route::get('/get-lecturers-by-institution-id/{id}', [LecturerController::class, 'getLecturersByInstitutionId'])->name('lecturers.getLecturersByInstitutionId');
             Route::post('/', [LecturerController::class, 'addLecturer'])->name('lecturers.add');
-            Route::put('/{id}', [LecturerController::class, 'updateLecturer'])->name('lecturers.update');
             Route::delete('/{id}/{institutionId}', [LecturerController::class, 'removeLecturer'])->name('lecturers.remove');
         });
 

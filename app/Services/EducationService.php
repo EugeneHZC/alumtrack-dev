@@ -6,7 +6,6 @@ use App\Constants\AppConstants;
 use App\Models\Education;
 use App\Models\InstitutionRole;
 use App\Models\Role;
-use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
@@ -62,9 +61,7 @@ class EducationService
     {
         $educationExists = $this->checkEducationExists($data, $userId);
 
-        if ($educationExists) {
-            throw new Exception('This education history already exists.', Response::HTTP_CONFLICT);
-        }
+        abort_if($educationExists, Response::HTTP_CONFLICT, 'This education history already exists.');
 
         $education = Education::create([
             'degree' => $data['degree'],
@@ -86,19 +83,13 @@ class EducationService
             ->where('user_id', $userId)
             ->first();
 
-        if (!$education) {
-            throw new Exception('Education history not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$education, Response::HTTP_NOT_FOUND, 'Education history not found.');
 
-        if ($education->verification_status == AppConstants::VERIFICATION_STATUS['VERIFIED']) {
-            throw new Exception('Verified education record cannot be edited anymore.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
+        abort_if($education->verification_status == AppConstants::VERIFICATION_STATUS['VERIFIED'], Response::HTTP_UNPROCESSABLE_ENTITY, 'Verified education record cannot be edited anymore.');
 
         $educationExists = $this->checkEducationExists($data, $userId, $id);
 
-        if ($educationExists) {
-            throw new Exception('This education history already exists.', Response::HTTP_CONFLICT);
-        }
+        abort_if($educationExists, Response::HTTP_CONFLICT, 'This education history already exists.');
 
         $education->update([
             'degree' => $data['degree'],
@@ -120,18 +111,14 @@ class EducationService
             ->where('user_id', $userId)
             ->first();
 
-        if (!$education) {
-            throw new Exception('Education history not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$education, Response::HTTP_NOT_FOUND, 'Education history not found.');
 
         $education->delete();
     }
 
     public function verifyEducation(int $id, int $userId, string $status): Education
     {
-        if (!in_array($status, array_values(AppConstants::VERIFICATION_STATUS))) {
-            throw new Exception('Invalid verification status.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
+        abort_if(!in_array($status, array_values(AppConstants::VERIFICATION_STATUS)), Response::HTTP_UNPROCESSABLE_ENTITY, 'Invalid verification status.');
 
         $institutionIds = $this->getStaffInstitutionIds($userId);
 
@@ -141,13 +128,9 @@ class EducationService
             })
             ->first();
 
-        if (!$education) {
-            throw new Exception('Education record not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$education, Response::HTTP_NOT_FOUND, 'Education record not found.');
 
-        if ($education->user_id == $userId) {
-            throw new Exception('Staff cannot verify their own education record.', Response::HTTP_FORBIDDEN);
-        }
+        abort_if($education->user_id == $userId, Response::HTTP_FORBIDDEN, 'Staff cannot verify their own education record.');
 
         $education->update([
             'verification_status' => $status

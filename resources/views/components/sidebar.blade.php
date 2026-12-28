@@ -9,11 +9,13 @@
 
     <hr class="mb-5 border-indigo-700">
 
-    <nav id="sidenav">
+    <nav id="sidenav" class="flex flex-col justify-between flex-1 pb-0">
         <ul>
-            <li class="nav-link {{ request()->routeIs('dashboard') ? 'active-nav-link' : '' }}">
-                <i class="fa-solid fa-chart-simple"></i><a href="{{ route('dashboard') }}">Dashboard</a>
-            </li>
+            @if (auth()->user()->hasRoles(['Admin', 'Lecturer']))
+                <li class="nav-link {{ request()->routeIs('dashboard') ? 'active-nav-link' : '' }}">
+                    <i class="fa-solid fa-chart-simple"></i><a href="{{ route('dashboard') }}">Dashboard</a>
+                </li>
+            @endif
             <li class="nav-link {{ request()->routeIs('education_history') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-graduation-cap"></i><a href="{{ route('education_history') }}">Education History</a>
             </li>
@@ -39,6 +41,11 @@
                     <i class="fa-solid fa-book"></i><a href="{{ route('programmes') }}">Programmes</a>
                 </li>
             @endif
+        </ul>
+
+
+        <ul>
+            <hr class="mb-5 border-indigo-700">
             <li class="nav-link {{ request()->routeIs('profile') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-circle-user"></i><a href="{{ route('profile', ['id' => auth()->id()]) }}">Profile</a>
             </li>

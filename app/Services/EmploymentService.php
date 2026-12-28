@@ -3,20 +3,14 @@
 namespace App\Services;
 
 use App\Models\Employment;
-use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
 class EmploymentService
 {
-    public function getEmploymentByUserId(int $userId): Collection
+    private function checkEmploymentExists(array $data, int $userId, ?int $ignoreId = null): bool
     {
-        return Employment::where('user_id', $userId)->orderByDesc('end_year')->get();
-    }
-
-    public function createEmployment(array $data, int $userId): Employment
-    {
-        $employmentExists = Employment::where('user_id', $userId)
+        return Employment::where('user_id', $userId)
             ->where('company_name', $data['company_name'])
             ->where('state', $data['state'])
             ->where('country', $data['country'])
@@ -24,11 +18,23 @@ class EmploymentService
             ->where('start_month', $data['start_month'])
             ->where('start_year', $data['start_year'])
             ->where('employment_status', $data['employment_status'])
+            ->when($ignoreId, function ($query) use ($ignoreId) {
+                $query->where('id', '!=', $ignoreId);
+            })
             ->exists();
+    }
+    public function getEmploymentByUserId(int $userId): Collection
+    {
+        return Employment::where('user_id', $userId)
+            ->orderByRaw('end_year IS NULL DESC')
+            ->orderByDesc('end_year')->get();
+    }
 
-        if ($employmentExists) {
-            throw new Exception('This employment history already exists.', Response::HTTP_CONFLICT);
-        }
+    public function createEmployment(array $data, int $userId): Employment
+    {
+        $employmentExists = $this->checkEmploymentExists($data, $userId);
+
+        abort_if($employmentExists, Response::HTTP_CONFLICT, 'This employment history already exists.');
 
         $employment = Employment::create([
             'company_name' => $data['company_name'],
@@ -52,9 +58,11 @@ class EmploymentService
             ->where('id', $id)
             ->first();
 
-        if (!$employment) {
-            throw new Exception('Employment record not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$employment, Response::HTTP_NOT_FOUND, 'Employment record not found.');
+
+        $employmentExists = $this->checkEmploymentExists($data, $userId, $id);
+
+        abort_if($employmentExists, Response::HTTP_CONFLICT, 'This employment history already exists.');
 
         $employment->update([
             'company_name' => $data['company_name'],
@@ -77,9 +85,7 @@ class EmploymentService
             ->where('id', $id)
             ->first();
 
-        if (!$employment) {
-            throw new Exception('Employment record not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$employment, Response::HTTP_NOT_FOUND, 'Employment record not found.');
 
         $employment->delete();
     }

@@ -4,8 +4,11 @@ namespace App\Models;
 
 use App\Http\Controllers\InstitutionController;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -45,6 +48,11 @@ class User extends Authenticatable
         return $this->belongsToMany(Role::class, 'institution_roles', 'user_id', 'role_id')->withPivot('institution_id');
     }
 
+    public function faculty(): HasOneThrough
+    {
+        return $this->hasOneThrough(Faculty::class, FacultyLecturer::class, 'lecturer_id', 'id', 'id', 'faculty_id');
+    }
+
     public function education(): HasMany
     {
         return $this->hasMany(Education::class);
@@ -53,6 +61,17 @@ class User extends Authenticatable
     public function employments(): HasMany
     {
         return $this->hasMany(Employment::class);
+    }
+
+    public function latestEmployment(): HasOne
+    {
+        return $this->hasOne(Employment::class)->ofMany([
+            'start_year' => 'max',
+            'start_month' => 'max',
+            'id' => 'max'
+        ], function ($query) {
+            $query->whereNull('end_year');
+        });
     }
 
     public function programmes(): BelongsToMany

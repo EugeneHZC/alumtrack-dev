@@ -23,6 +23,7 @@ class InstitutionFactory extends Factory
             'phone_no' => fake()->unique()->phoneNumber(),
             'fax_no' => fake()->unique()->phoneNumber(),
             'ssm_no' => fake()->unique()->numerify('########-X'),
+            'status' => true,
         ];
     }
 }

@@ -27,16 +27,17 @@ class EducationController extends Controller
         return !$startMonth || !$endMonth || $startMonth <= $endMonth;
     }
 
-    private function validateData(Request $request): array {
+    private function validateData(Request $request): array
+    {
         return $request->validate([
-                'degree' => 'required|string|max:255|in:' . implode(',', array_values(AppConstants::DEGREE)),
-                'start_month' => 'nullable|int|min:1|max:12',
-                'end_month' => 'nullable|int|min:1|max:12',
-                'start_year' => 'required|int|min:1900|max:' . date('Y'),
-                'end_year' => 'required|int|min:1900|max:' . date('Y'),
-                'programme' => 'required|int|exists:programmes,id',
-                'cgpa' => 'required|numeric|between:0,4'
-            ]);
+            'degree' => 'required|string|max:255|in:' . implode(',', array_values(AppConstants::DEGREE)),
+            'start_month' => 'nullable|int|min:1|max:12',
+            'end_month' => 'nullable|int|min:1|max:12',
+            'start_year' => 'required|int|min:1900|max:' . date('Y'),
+            'end_year' => 'required|int|min:1900|max:' . date('Y'),
+            'programme' => 'required|int|exists:programmes,id',
+            'cgpa' => 'required|numeric|between:0,4'
+        ]);
     }
 
     public function index(): View
@@ -60,7 +61,7 @@ class EducationController extends Controller
         try {
             $validatedData = $this->validateData($request);
 
-            if (!$this->validateMonthYear($validatedData['start_month'] ??, $validatedData['end_month'] ??, $validatedData['start_year'], $validatedData['end_year'])) {
+            if (!$this->validateMonthYear($validatedData['start_month'] ?? null, $validatedData['end_month'] ?? null, $validatedData['start_year'], $validatedData['end_year'])) {
                 return redirect()->back()->withInput()->withErrors(['error' => 'End month year must be after start month year.']);
             }
 
@@ -87,7 +88,7 @@ class EducationController extends Controller
         try {
             $validatedData = $this->validateData($request);
 
-            if (!$this->validateMonthYear($validatedData['start_month'] ??, $validatedData['end_month'] ??, $validatedData['start_year'], $validatedData['end_year'])) {
+            if (!$this->validateMonthYear($validatedData['start_month'] ?? null, $validatedData['end_month'] ?? null, $validatedData['start_year'], $validatedData['end_year'])) {
                 return redirect()->back()->withInput()->withErrors(['error' => 'End month year must be after start month year.']);
             }
 

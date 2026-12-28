@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Services\InstitutionService;
-use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class InstitutionController extends Controller
 {
@@ -35,8 +35,8 @@ class InstitutionController extends Controller
             $this->institutionService->createInstitution($validatedData, auth()->id());
 
             return redirect()->back()->with(['success' => 'Institution added successfully.']);
-        } catch (Exception $e) {
-            return redirect()->back()->withErrors($e->getMessage());
+        } catch (HttpException $e) {
+            return redirect()->back()->withInput()->withErrors($e->getMessage());
         }
     }
 
@@ -49,13 +49,14 @@ class InstitutionController extends Controller
                 'phone_no' => 'required|string|max:255',
                 'fax_no' => 'required|string|max:255',
                 'ssm_no' => 'required|string|max:255',
+                'status' => 'required|boolean',
             ]);
 
             $this->institutionService->updateInstitution($validatedData, $id, auth()->id());
 
             return redirect()->back()->with(['success' => 'Institution updated successfully.']);
-        } catch (Exception $e) {
-            return redirect()->back()->withErrors($e->getMessage());
+        } catch (HttpException $e) {
+            return redirect()->back()->withInput()->withErrors($e->getMessage());
         }
     }
 
@@ -65,8 +66,8 @@ class InstitutionController extends Controller
             $this->institutionService->deleteInstitution($id, auth()->id());
 
             return redirect()->back()->with(['success' => 'Institution deleted successfully.']);
-        } catch (Exception $e) {
-            return redirect()->back()->withErrors($e->getMessage());
+        } catch (HttpException $e) {
+            return redirect()->back()->withInput()->withErrors($e->getMessage());
         }
     }
 }

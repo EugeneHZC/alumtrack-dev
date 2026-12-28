@@ -5,11 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Faculty;
 use App\Services\InstitutionService;
 use App\Services\ProgrammeService;
-use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class ProgrammeController extends Controller
 {
@@ -24,7 +24,7 @@ class ProgrammeController extends Controller
         $institutions = $this->institutionService->getInstitutionsByUser(auth()->id());
         $institutionIds = $institutions->pluck('id')->all();
         $faculties = Faculty::whereIn('institution_id', $institutionIds)->get();
-        $programmes = $this->programmeService->getProgrammesByInstitutionIds($institutionIds);
+        $programmes = $this->programmeService->getProgrammesByInstitutionIds($institutionIds, auth()->id());
 
         return view('programme', compact('institutions', 'faculties', 'programmes'));
     }
@@ -32,7 +32,7 @@ class ProgrammeController extends Controller
     public function getAllProgrammes(Request $request): JsonResponse
     {
         $institutionId = $request->input('institution_id');
-        return response()->json(['programmes' => $this->programmeService->getProgrammesByInstitutionId($institutionId)]);
+        return response()->json(['programmes' => $this->programmeService->getProgrammesByInstitutionId($institutionId, auth()->id())]);
     }
 
     public function addProgramme(Request $request): RedirectResponse
@@ -48,7 +48,7 @@ class ProgrammeController extends Controller
             $this->programmeService->createProgramme($validatedData, auth()->id());
 
             return redirect()->back()->with('success', 'Programme added successfully.');
-        } catch (Exception $e) {
+        } catch (HttpException $e) {
             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -66,7 +66,7 @@ class ProgrammeController extends Controller
             $this->programmeService->updateProgramme($validatedData, $id, auth()->id());
 
             return redirect()->back()->with('success', 'Programme updated successfully.');
-        } catch (Exception $e) {
+        } catch (HttpException $e) {
             return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
@@ -77,7 +77,7 @@ class ProgrammeController extends Controller
             $this->programmeService->deleteProgramme($id, auth()->id());
 
             return redirect()->back()->with('success', 'Programme deleted successfully.');
-        } catch (Exception $e) {
+        } catch (HttpException $e) {
             return redirect()->back()->withErrors(['error' => $e->getMessage()]);
         }
     }

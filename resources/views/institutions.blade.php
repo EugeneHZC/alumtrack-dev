@@ -4,6 +4,12 @@
 
 @section('content')
     <div>
+        @if (session('success'))
+            <div class="bg-green-100 text-green-700 rounded-2xl px-4 py-3 mb-5">
+                {{ session('success') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="text-red-700 text-sm bg-red-300 mb-3 p-4 rounded-xl">
                 @foreach ($errors->all() as $error)
@@ -18,23 +24,23 @@
                 @csrf
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Institution Name</label>
-                    <input type="text" class="form-control" name="name" id="name" placeholder="Institution Name">
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Institution Name" value="{{ old('name') }}">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Email</label>
-                    <input type="email" class="form-control" name="email" id="email" placeholder="Email">
+                    <input type="email" class="form-control" name="email" id="email" placeholder="Email" value="{{ old('email') }}">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Phone Number</label>
-                    <input type="text" class="form-control" name="phone_no" id="phone_no" placeholder="Phone Number">
+                    <input type="text" class="form-control" name="phone_no" id="phone_no" placeholder="Phone Number" value="{{ old('phone_no') }}">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Fax Number</label>
-                    <input type="text" class="form-control" name="fax_no" id="fax_no" placeholder="Fax Number">
+                    <input type="text" class="form-control" name="fax_no" id="fax_no" placeholder="Fax Number" value="{{ old('fax_no') }}">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">SSM Number</label>
-                    <input type="text" class="form-control" name="ssm_no" id="ssm_no" placeholder="SSM Number">
+                    <input type="text" class="form-control" name="ssm_no" id="ssm_no" placeholder="SSM Number" value="{{ old('ssm_no') }}">
                 </div>
 
                 <hr class="text-slate-300 my-5">
@@ -71,6 +77,13 @@
                     <label class="font-semibold text-slate-500">SSM Number</label>
                     <input type="text" class="form-control" name="ssm_no" id="edit-ssm_no" placeholder="SSM Number">
                 </div>
+                <div class="input-group">
+                    <label class="font-semibold text-slate-500">Status</label>
+                    <select class="form-control" name="status" id="edit-status" required>
+                        <option value="1">Active</option>
+                        <option value="0">Inactive</option>
+                    </select>
+                </div>
 
                 <hr class="text-slate-300 my-5">
 
@@ -97,7 +110,7 @@
 
         <div class="bg-white p-6 flex justify-between items-center rounded-2xl mb-5">
             <div>
-                <h2 class="text-xl font-bold">Institutional History</h2>
+                <h2 class="text-xl font-bold">Institution Record</h2>
                 <p class="text-slate-500">Manage registered institutions, details, and associated information.</p>
             </div>
             <button class="btn btn-primary w-fit" id="add-institution-button">Add Institution</button>
@@ -111,6 +124,7 @@
                         <th class="pb-3">Phone No.</th>
                         <th class="pb-3 text-center">Fax No.</th>
                         <th class="pb-3 text-center">SSM No.</th>
+                        <th class="pb-3 text-center">Status</th>
                         <th class="pb-3 text-center">Actions</th>
                     </tr>
                 </thead>
@@ -122,13 +136,18 @@
                             <td class="py-4" id="phone_no">{{ $institution->phone_no }}</td>
                             <td class="py-4 text-center" id="fax_no">{{ $institution->fax_no }}</td>
                             <td class="py-4 text-center" id="ssm_number">{{ $institution->ssm_no }}</td>
+                            <td class="py-4 text-center">
+                                <span class="badge badge-{{ $institution->status ? 'success' : 'danger' }}">
+                                    {{ $institution->status ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
                             <td class="py-4 text-center text-slate-600">
                                 <div class="flex justify-evenly items-center">
                                     <button class="cursor-pointer edit-btn" data-id="{{ $institution->id }}" data-name="{{ $institution->name }}" data-email="{{ $institution->email }}"
-                                        data-phone-no="{{ $institution->phone_no }}" data-fax-no="{{ $institution->fax_no }}" data-ssm-number="{{ $institution->ssm_no }}">
+                                        data-phone-no="{{ $institution->phone_no }}" data-fax-no="{{ $institution->fax_no }}" data-ssm-number="{{ $institution->ssm_no }}"
+                                        data-status="{{ $institution->status ? '1' : '0' }}">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </button>
-                                    <button class="cursor-pointer delete-btn" data-id="{{ $institution->id }}"><i class="fa-solid fa-trash"></i></button>
                                 </div>
                             </td>
                         </tr>
@@ -146,7 +165,6 @@
 
             $('#add-institution-button').click(function (e) {
                 e.preventDefault();
-                $('dialog input[type!="hidden"]').val('');
                 document.getElementById('add-institution-modal').showModal();
             });
 
@@ -164,13 +182,8 @@
                 $('#edit-institution-modal #edit-phone_no').val(data.phoneNo);
                 $('#edit-institution-modal #edit-fax_no').val(data.faxNo);
                 $('#edit-institution-modal #edit-ssm_no').val(data.ssmNumber);
+                $('#edit-institution-modal #edit-status').val(data.status);
                 document.getElementById('edit-institution-modal').showModal();
-            });
-
-            $('.delete-btn').click(function (e) {
-                e.preventDefault();
-                $('#delete-institution-form').attr('action', "{{ route('institutions.delete', ['id' => ':id']) }}".replace(':id', $(this).data().id));
-                document.getElementById('delete-institution-modal').showModal();
             });
 
             function closeModal() {

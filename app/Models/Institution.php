@@ -17,7 +17,15 @@ class Institution extends Model
         'phone_no',
         'fax_no',
         'ssm_no',
+        'status',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'status' => 'boolean',
+        ];
+    }
 
     public function admins(): HasMany
     {

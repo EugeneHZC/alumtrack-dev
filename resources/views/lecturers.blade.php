@@ -4,6 +4,12 @@
 
 @section('content')
     <div>
+        @if (session('success'))
+            <div class="bg-green-100 text-green-700 rounded-2xl px-4 py-3 mb-5">
+                {{ session('success') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="text-red-700 text-sm bg-red-300 mb-3 p-4 rounded-xl">
                 @foreach ($errors->all() as $error)
@@ -17,67 +23,34 @@
                 @csrf
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Institution</label>
-                    <select name="institution" id="add-institution" class="form-control">
+                    <select name="institution_id" id="add-institution" class="form-control" required>
                         <option value="" disabled selected>Select an institution</option>
                         @foreach ($institutions as $institution)
-                            <option value="{{ $institution->id }}">{{ $institution->name }}</option>
+                            <option value="{{ $institution->id }}" {{ old('institution') == $institution->id ? 'selected' : '' }}>{{ $institution->name }}</option>
                         @endforeach
                     </select>
                 </div>
                 <div class="input-group">
-                    <label class="font-semibold text-slate-500">Name</label>
-                    <input type="text" class="form-control" name="name" id="name" placeholder="Name">
-                </div>
-                <div class="input-group">
-                    <label class="font-semibold text-slate-500">Email</label>
-                    <input type="email" class="form-control" name="email" id="email" placeholder="Email">
-                </div>
-                <div class="input-group">
-                    <label class="font-semibold text-slate-500">Phone Number</label>
-                    <input type="tel" class="form-control phone-mask" name="phone_no" id="phone_no" placeholder="Phone Number">
-                </div>
-                <div class="input-group">
-                    <label class="font-semibold text-slate-500">IC Number</label>
-                    <input type="text" class="form-control ic-mask" name="ic_no" id="ic_no" placeholder="IC Number">
-                </div>
-
-                <hr class="text-slate-300 my-5">
-
-                <div class="flex justify-end gap-2">
-                    <button class="btn btn-secondary w-fit cancel-btn" type="button">Cancel</button>
-                    <button class="btn btn-primary w-fit" type="submit">Save</button>
-                </div>
-            </form>
-        </x-form-modal>
-
-        <x-form-modal id="edit-lecturer-modal" title="Edit Lecturer">
-            <form action="" method="post" class="lecturer-form" id="edit-lecturer-form">
-                @csrf
-                @method('PUT')
-                <div class="input-group">
-                    <label class="font-semibold text-slate-500">Institution</label>
-                    <select name="institution" id="edit-institution" class="form-control" required>
-                        <option value="" disabled>Select an institution</option>
-                        @foreach ($institutions as $institution)
-                            <option value="{{ $institution->id }}">{{ $institution->name }}</option>
-                        @endforeach
+                    <label class="font-semibold text-slate-500">Faculty</label>
+                    <select name="faculty_id" id="add-faculty" class="form-control" required>
+                        <option value="" disabled selected>Select a faculty</option>
                     </select>
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Name</label>
-                    <input type="text" class="form-control" name="name" id="name" placeholder="Name">
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Name" value="{{ old('name') }}">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Email</label>
-                    <input type="email" class="form-control" name="email" id="email" placeholder="Email">
+                    <input type="email" class="form-control" name="email" id="email" placeholder="Email" value="{{ old('email') }}">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">Phone Number</label>
-                    <input type="tel" class="form-control phone-mask" name="phone_no" id="phone_no" placeholder="Phone Number">
+                    <input type="tel" class="form-control phone-mask" name="phone_no" id="phone_no" placeholder="Phone Number" value="{{ old('phone_no') }}">
                 </div>
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">IC Number</label>
-                    <input type="text" class="form-control ic-mask" name="ic_no" id="ic_no" placeholder="IC Number">
+                    <input type="text" class="form-control ic-mask" name="ic_no" id="ic_no" placeholder="IC Number" value="{{ old('ic_no') }}">
                 </div>
 
                 <hr class="text-slate-300 my-5">
@@ -110,12 +83,27 @@
             <button class="btn btn-primary w-fit" id="add-lecturer-button">Add Lecturer</button>
         </div>
 
-        <select name="institution" id="institution" class="form-control mb-3 bg-white">
-            <option value="" disabled selected>Select an institution</option>
-            @foreach ($institutions as $institution)
-                <option value="{{ $institution->id }}">{{ $institution->name }}</option>
-            @endforeach
-        </select>
+        <div class="grid md:grid-cols-4 gap-2">
+            <div class="input-group">
+                <label for="institution-filter">Institution</label>
+                <select name="institution-filter" id="institution-filter" class="form-control">
+                    <option value="">All Institutions</option>
+                    @foreach ($institutions as $institution)
+                        <option value="{{ $institution->id }}">{{ $institution->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="faculty-filter">Faculty</label>
+                <select name="faculty-filter" id="faculty-filter" class="form-control">
+                    <option value="">All Faculties</option>
+                </select>
+            </div>
+            <div class="input-group md:col-span-2">
+                <label for="search-filter">Search</label>
+                <input type="text" class="form-control" placeholder="Search by lecturers' name, email, phone or IC number..." id="search-filter">
+            </div>
+        </div>
 
         <div class="bg-white rounded-2xl border border-slate-100 p-6">
             <table class="border-collapse w-full">
@@ -123,8 +111,10 @@
                     <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
                         <th class="pb-3">Name</th>
                         <th class="pb-3">Email</th>
-                        <th class="pb-3">Phone No.</th>
+                        <th class="pb-3 text-center">Phone No.</th>
                         <th class="pb-3 text-center">IC No.</th>
+                        <th class="pb-3">Institution</th>
+                        <th class="pb-3">Faculty</th>
                         <th class="pb-3 text-center">Actions</th>
                     </tr>
                 </thead>
@@ -138,13 +128,28 @@
 @section('script')
     <script>
         $(document).ready(function () {
+            const faculties = @json($faculties);
+            const lecturers = @json($lecturers);
+
             $('.phone-mask').mask('000-00000000');
             $('.ic-mask').mask('000000-00-0000');
 
             $('#add-lecturer-button').click(function (e) {
                 e.preventDefault();
-                $('dialog input[type!="hidden"]').val('');
                 document.getElementById('add-lecturer-modal').showModal();
+            });
+
+            $('#add-institution').on('change', function () {
+                const institutionId = $(this).val();
+                const facultyOptions = $('#add-faculty');
+                facultyOptions.empty();
+                facultyOptions.append('<option value="" selected disabled>Select a Faculty</option>');
+
+                faculties
+                    .filter(faculty => faculty.institution_id == institutionId)
+                    .forEach(faculty => {
+                        facultyOptions.append('<option value="' + faculty.id + '">' + faculty.name + '</option>');
+                    });
             });
 
             $('.cancel-btn').click(function (e) {
@@ -152,18 +157,54 @@
                 closeModal();
             });
 
-            $(document).on('click', '.edit-btn', function (e) {
-                e.preventDefault();
-                let data = $(this).data();
-                let url = "{{ route('lecturers.update', ['id' => ':id']) }}".replace(':id', data.id);
-                $('#edit-lecturer-form').attr('action', url);
-                $('#edit-institution').val($('#institution').val());
-                $('#edit-lecturer-modal #name').val(data.name);
-                $('#edit-lecturer-modal #email').val(data.email);
-                $('#edit-lecturer-modal #phone_no').val(data.phoneNo);
-                $('#edit-lecturer-modal #ic_no').val(data.icNo);
-                document.getElementById('edit-lecturer-modal').showModal();
+            $('#institution-filter').on('change', function () {
+                const institutionId = $(this).val();
+                const facultySelect = $('#faculty-filter');
+                facultySelect.empty();
+                facultySelect.append('<option value="">All Faculties</option>');
+
+                updateLecturersTable(institutionId, '', $('#search-filter').val());
+
+                faculties
+                    .filter(faculty => faculty.institution_id == institutionId)
+                    .forEach(faculty => {
+                        facultySelect.append('<option value="' + faculty.id + '">' + faculty.name + '</option>');
+                    });
             });
+
+            $('#faculty-filter').on('change', function () {
+                updateLecturersTable($('#institution-filter').val(), $(this).val(), $('#search-filter').val());
+            });
+
+            $('#search-filter').on('input', function () {
+                updateLecturersTable($('#institution-filter').val(), $('#faculty-filter').val(), $(this).val());
+            });
+
+            function updateLecturersTable(institutionId = '', facultyId = '', searchFilter = '') {
+                const list = $('#lecturers-table-list');
+                searchFilter = searchFilter.toLowerCase().trim();
+                list.empty();
+
+                lecturers
+                    .filter(lecturer => {
+                        let lecturerData = `${lecturer.name} ${lecturer.email} ${lecturer.phone_no} ${lecturer.ic_no}`.toLowerCase().trim();
+
+                        return (!institutionId || lecturer.faculty.institution_id == institutionId) && (!facultyId || lecturer.faculty.id == facultyId) && lecturerData.includes(searchFilter);
+                    })
+                    .forEach(lecturer => {
+                        list.append(
+                            '<tr><td class="py-4 font-semibold">' + lecturer.name + '</td>' +
+                            '<td class="py-4">' + lecturer.email + '</td>' +
+                            '<td class="py-4 text-center">' + lecturer.phone_no + '</td>' +
+                            '<td class="py-4 text-center">' + lecturer.ic_no + '</td>' +
+                            '<td class="py-4">' + lecturer.faculty.institution.name + '</td>' +
+                            '<td class="py-4">' + lecturer.faculty.name + '</td>' +
+                            '<td class="py-4 text-center text-slate-600"><div class="flex justify-evenly items-center">' +
+                            '<button class="cursor-pointer delete-btn" data-id="' + lecturer.id + '" data-institution-id="' + lecturer.faculty.institution_id + '"><i class="fa-solid fa-trash"></i></button>' +
+                            '</div></td></tr>'
+                        );
+                    });
+            }
 
             $(document).on('click', '.delete-btn', function (e) {
                 e.preventDefault();
@@ -173,22 +214,6 @@
                 $('#delete-lecturer-form').attr('action', url);
                 document.getElementById('delete-lecturer-modal').showModal();
             });
-
-            $('#institution').change(function (e) {
-                e.preventDefault();
-
-                $.ajax({
-                    method: "GET",
-                    url: "{{ route('lecturers.getLecturersByInstitutionId', ['id' => ':id']) }}".replace(':id', $('#institution').val()),
-                    success: function (data) {
-                        $('#lecturers-table-list').empty();
-                        $('#lecturers-table-list').append(data.html);
-                    },
-                    error: function (error) {
-                        console.error(error);
-                    }
-                });
-            })
 
             function closeModal() {
                 $('dialog[open]')[0].close();

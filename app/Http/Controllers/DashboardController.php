@@ -54,31 +54,22 @@ class DashboardController extends Controller
 
     public function fetchStatisticsReturnJson(Request $request)
     {
-        try {
-            $institutionId = $request->query('institution_id');
+        $validatedData = $request->validate([
+            'institution_id' => 'nullable|integer'
+        ]);
 
-            $data = $this->getStatistics($institutionId);
+        $data = $this->getStatistics($validatedData['institution_id']);
 
-            return response()->json(['data' => $data]);
-        } catch (Exception $e) {
-            report($e);
-            return response()->json(['error' => $e->getMessage()]);
-        }
+        return response()->json(['data' => $data]);
     }
 
     public function generateReport(Request $request): JsonResponse
     {
-        $stats = $this->getStatistics($request->input('institution_id'));
+        $validatedData = $request->validate([
+            'institution_id' => 'nullable|integer'
+        ]);
 
-        $data = [
-            'totalAlumni' => $stats['totalAlumni'],
-            'employmentRate' => $stats['employmentRate'],
-            'employmentStatusCount' => $stats['employmentStatusCount'],
-            'alumniEmployments' => $stats['alumniEmployments'],
-            'alumniEducation' => $stats['alumniEducation']
-        ];
-
-        $text = $this->dashboardService->generateReport($data);
+        $text = $this->dashboardService->generateReport($validatedData['institution_id']);
 
         return response()->json(['report' => $text]);
     }

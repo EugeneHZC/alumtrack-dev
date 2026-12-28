@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\User;
-use Exception;
 use Illuminate\Http\Response;
 
 class ProfileService
@@ -25,9 +24,7 @@ class ProfileService
             ->where('id', '!=', $userId)
             ->exists();
 
-        if ($userExists) {
-            throw new Exception('The email/phone number/IC number was already taken.', Response::HTTP_CONFLICT);
-        }
+        abort_if($userExists, Response::HTTP_CONFLICT, 'The email/phone number/IC number was already taken.');
 
         $user->update([
             'name' => $data['name'],

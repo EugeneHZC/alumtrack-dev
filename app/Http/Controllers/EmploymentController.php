@@ -4,10 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Constants\AppConstants;
 use App\Services\EmploymentService;
-use Exception;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class EmploymentController extends Controller
 {
@@ -16,9 +16,17 @@ class EmploymentController extends Controller
     ) {
     }
 
-    private function validateMonthYear(int $start, int $end): bool
+    private function validateMonthYear(?int $startMonth, ?int $endMonth, int $startYear, ?int $endYear): bool
     {
-        return $start <= $end;
+        if (!$endYear) {
+            return true;
+        }
+
+        if ($startYear !== $endYear) {
+            return $startYear < $endYear;
+        }
+
+        return !$startMonth || !$endMonth || $startMonth <= $endMonth;
     }
 
     public function index(): View
@@ -43,11 +51,8 @@ class EmploymentController extends Controller
                 'employment_status' => 'required|string|in:' . implode(',', array_values(AppConstants::EMPLOYMENT_STATUS))
             ]);
 
-            if (
-                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
-                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
-            ) {
-                return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
+            if (!$this->validateMonthYear($validatedData['start_month'] ?? null, $validatedData['end_month'] ?? null, $validatedData['start_year'], $validatedData['end_year'] ?? null)) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'End month year must be after start month year.']);
             }
 
             $this->employmentService->createEmployment([
@@ -63,8 +68,8 @@ class EmploymentController extends Controller
             ], auth()->id());
 
             return redirect()->back()->with('success', 'Employment history added successfully.');
-        } catch (Exception $e) {
-            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        } catch (HttpException $e) {
+            return back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -83,11 +88,8 @@ class EmploymentController extends Controller
                 'employment_status' => 'required|string|in:' . implode(',', array_values(AppConstants::EMPLOYMENT_STATUS))
             ]);
 
-            if (
-                !$this->validateMonthYear($validatedData['start_year'], $validatedData['end_year']) ||
-                !$this->validateMonthYear($validatedData['start_month'], $validatedData['end_month'])
-            ) {
-                return redirect()->back()->withErrors(['error' => 'End month/year must be after start month/year.']);
+            if (!$this->validateMonthYear($validatedData['start_month'] ?? null, $validatedData['end_month'] ?? null, $validatedData['start_year'], $validatedData['end_year'] ?? null)) {
+                return redirect()->back()->withInput()->withErrors(['error' => 'End month year must be after start month year.']);
             }
 
             $this->employmentService->updateEmploymentById($id, [
@@ -103,8 +105,8 @@ class EmploymentController extends Controller
             ], auth()->id());
 
             return redirect()->back()->with('success', 'Employment history updated successfully.');
-        } catch (Exception $e) {
-            return redirect()->back()->withInput()->withErrors(['error' => $e->getMessage()]);
+        } catch (HttpException $e) {
+            return back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 
@@ -114,8 +116,8 @@ class EmploymentController extends Controller
             $this->employmentService->deleteEmploymentById($id, auth()->id());
 
             return redirect()->back()->with('success', 'Employment record successfully deleted.');
-        } catch (Exception $e) {
-            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        } catch (HttpException $e) {
+            return back()->withInput()->withErrors(['error' => $e->getMessage()]);
         }
     }
 }

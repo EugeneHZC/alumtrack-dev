@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Mail\ForgotPasswordEmail;
 use App\Models\User;
-use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -18,15 +17,11 @@ class AuthService
     {
         $user = User::where('email', $email)->first();
 
-        if (!$user) {
-            throw new Exception('User not found with the provided email.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$user, Response::HTTP_NOT_FOUND, 'User not found with the provided email.');
 
         $isPasswordCorrect = password_verify($password, $user->password);
 
-        if (!$isPasswordCorrect) {
-            throw new Exception('Invalid credentials.', Response::HTTP_UNAUTHORIZED);
-        }
+        abort_if(!$isPasswordCorrect, Response::HTTP_UNAUTHORIZED, 'Invalid credentials.');
 
         Auth::login($user);
 
@@ -37,9 +32,7 @@ class AuthService
     {
         $existingUser = User::where('email', $data['email'])->first();
 
-        if ($existingUser) {
-            throw new Exception('User already exists with the provided email.', Response::HTTP_CONFLICT);
-        }
+        abort_if(isset($existingUser), Response::HTTP_CONFLICT, 'User already exists with the provided email.');
 
         $hashedPassword = password_hash($data['password'], PASSWORD_DEFAULT);
 
@@ -60,9 +53,7 @@ class AuthService
     {
         $existingUser = User::where('email', $email)->exists();
 
-        if (!$existingUser) {
-            throw new Exception('User not found with given email.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$existingUser, Response::HTTP_NOT_FOUND, 'User not found with given email.');
 
         $code = (string) random_int(100000, 999999);
 
@@ -88,9 +79,7 @@ class AuthService
     {
         $user = User::where('email', $email)->first();
 
-        if (!$user) {
-            throw new Exception('User not found with given email.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$user, Response::HTTP_NOT_FOUND, 'User not found with given email.');
 
         $user->update([
             'password' => password_hash($password, PASSWORD_DEFAULT)

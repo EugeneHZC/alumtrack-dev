@@ -5,16 +5,23 @@ namespace App\Services;
 use App\Models\Institution;
 use App\Models\InstitutionRole;
 use App\Models\Role;
-use Exception;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class InstitutionService
 {
+    private function userInstitutions(int $userId): Builder
+    {
+        return Institution::whereHas('admins', function ($query) use ($userId) {
+            $query->where('user_id', $userId);
+        });
+    }
+
     public function getAllInstitutions(): Collection
     {
-        return Institution::all();
+        return Institution::where('status', 1)->get();
     }
 
     public function getInstitutionsByUser(int $userId): Collection
@@ -26,18 +33,16 @@ class InstitutionService
 
     public function createInstitution(array $data, int $userId): Institution
     {
-        $institutionExists = Institution::where('email', $data['email'])
-            ->where('phone_no', $data['phone_no'])
-            ->where('fax_no', $data['fax_no'])
-            ->where('ssm_no', $data['ssm_no'])
-            ->whereHas('admins', function ($query) use ($userId) {
-                $query->where('user_id', $userId);
+        $institutionExists = $this->userInstitutions($userId)
+            ->where(function ($query) use ($data) {
+                $query->orWhere('email', $data['email'])
+                    ->orWhere('phone_no', $data['phone_no'])
+                    ->orWhere('fax_no', $data['fax_no'])
+                    ->orWhere('ssm_no', $data['ssm_no']);
             })
             ->exists();
 
-        if ($institutionExists) {
-            throw new Exception('Institution record already exists.', Response::HTTP_CONFLICT);
-        }
+        abort_if($institutionExists, Response::HTTP_CONFLICT, 'Email/phone number/fax number/SSM number already taken.');
 
         $institution = DB::transaction(function () use ($data, $userId) {
             $institution = Institution::create([
@@ -46,6 +51,7 @@ class InstitutionService
                 'phone_no' => $data['phone_no'],
                 'fax_no' => $data['fax_no'],
                 'ssm_no' => $data['ssm_no'],
+                'status' => true,
             ]);
 
             $adminRoleId = Role::where('name', 'admin')->first()->id;
@@ -64,15 +70,10 @@ class InstitutionService
 
     public function updateInstitution(array $data, int $id, int $userId): Institution
     {
-        $institution = Institution::whereHas('admins', function ($query) use ($userId) {
-            $query->where('user_id', $userId);
-        })
-            ->where('id', $id)
-            ->first();
+        $institution = $this->userInstitutions($userId)
+            ->find($id);
 
-        if (!$institution) {
-            throw new Exception('Institution record not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$institution, Response::HTTP_NOT_FOUND, 'Institution record not found.');
 
         $institutionExists = Institution::where(function ($query) use ($data) {
             $query->orWhere('email', $data['email'])
@@ -86,9 +87,7 @@ class InstitutionService
             ->where('id', '!=', $id)
             ->exists();
 
-        if ($institutionExists) {
-            throw new Exception('Institution record already exists.', Response::HTTP_CONFLICT);
-        }
+        abort_if($institutionExists, Response::HTTP_CONFLICT, 'Email/phone number/fax number/SSM number already taken.');
 
         $institution->update([
             'name' => $data['name'],
@@ -96,22 +95,18 @@ class InstitutionService
             'phone_no' => $data['phone_no'],
             'fax_no' => $data['fax_no'],
             'ssm_no' => $data['ssm_no'],
+            'status' => $data['status']
         ]);
 
-        return $institution->refresh();
+        return $institution;
     }
 
     public function deleteInstitution(int $id, int $userId): void
     {
-        $institution = Institution::whereHas('admins', function ($query) use ($userId) {
-            $query->where('user_id', $userId);
-        })
-            ->where('id', $id)
-            ->first();
+        $institution = $this->userInstitutions($userId)
+            ->find($id);
 
-        if (!$institution) {
-            throw new Exception('Institution record not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$institution, Response::HTTP_NOT_FOUND, 'Institution record not found.');
 
         $institution->delete();
     }

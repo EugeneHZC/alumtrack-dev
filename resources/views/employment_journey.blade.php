@@ -4,6 +4,12 @@
 
 @section('content')
     <div>
+        @if (session('success'))
+            <div class="bg-green-100 text-green-700 rounded-2xl px-4 py-3 mb-5">
+                {{ session('success') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="text-red-700 text-sm bg-red-300 p-4 rounded-xl mb-5">
                 @foreach ($errors->all() as $error)
@@ -158,8 +164,8 @@
                     <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
                         <th class="pb-3">Company</th>
                         <th class="pb-3">Job Title</th>
-                        <th class="pb-3 text-center">Year Entered</th>
-                        <th class="pb-3 text-center">Year Quit</th>
+                        <th class="pb-3 text-center">Duration</th>
+                        <th class="pb-3 text-center">Employment Status</th>
                         <th class="pb-3 text-center">Actions</th>
                     </tr>
                 </thead>
@@ -168,15 +174,19 @@
                         <tr>
                             <td class="py-4 font-semibold">{{ $employment->company_name }}</td>
                             <td class="py-4">{{ $employment->job_title }}</td>
-                            <td class="py-4 text-center">{{ $employment->start_year }}</td>
-                            <td class="py-4 text-center">{{ $employment->end_year }}</td>
+                            <td class="py-4 text-center">
+                                {{ date('M', mktime(0, 0, 0, $employment->start_month)) }}
+                                {{ $employment->start_year }} -
+                                {{ $employment->end_month ? date('M', mktime(0, 0, 0, $employment->end_month)) : 'Current' }}
+                                {{ $employment->end_year ?? '' }}
+                            </td>
+                            <td class="py-4 text-center">{{ $employment->employment_status }}</td>
                             <td class="py-4 text-center text-slate-600">
                                 <div class="flex justify-evenly items-center">
                                     <button type="button" class="edit-employment-button cursor-pointer" data-employment-id="{{ $employment->id }}" data-company-name="{{ $employment->company_name }}"
                                         data-state="{{ $employment->state }}" data-country="{{ $employment->country }}" data-job-title="{{ $employment->job_title }}"
-                                        data-employment-status="{{ $employment->employment_status }}" data-start-month="{{ $employment->start_month }}"
-                                        data-start-year="{{ $employment->start_year }}" data-end-month="{{ $employment->end_month }}" data-end-year="{{ $employment->end_year }}"><i
-                                            class="fa-solid fa-pen-to-square"></i></button>
+                                        data-employment-status="{{ $employment->employment_status }}" data-start-month="{{ $employment->start_month }}" data-start-year="{{ $employment->start_year }}"
+                                        data-end-month="{{ $employment->end_month }}" data-end-year="{{ $employment->end_year }}"><i class="fa-solid fa-pen-to-square"></i></button>
                                     <button type="button" class="delete-employment-button cursor-pointer" data-employment-id="{{ $employment->id }}"
                                         aria-label="Delete {{ $employment->company_name }} employment record"><i class="fa-solid fa-trash"></i></button>
                                 </div>

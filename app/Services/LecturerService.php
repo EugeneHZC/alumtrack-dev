@@ -2,148 +2,152 @@
 
 namespace App\Services;
 
+use App\Constants\AppConstants;
+use App\Models\Faculty;
+use App\Models\FacultyLecturer;
 use App\Models\InstitutionRole;
 use App\Models\Role;
 use App\Models\User;
-use Exception;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 class LecturerService
 {
-    public function getAllLecturersByInstitutionId(int $id): Collection
+    private function checkInstitutionAccess(int $institutionId, int $userId): bool
     {
+        return User::whereHas('institutionRoles', function ($query) use ($institutionId, $userId) {
+            $query->where('name', AppConstants::ROLES['ADMIN'])
+                ->where('institution_id', $institutionId)
+                ->where('user_id', $userId);
+        })
+            ->exists();
+    }
+
+    public function getAllLecturersByInstitutionId(int $id, int $userId): Collection
+    {
+        $isAdmin = $this->checkInstitutionAccess($id, $userId);
+        abort_if(!$isAdmin, Response::HTTP_FORBIDDEN, 'Only admins of this institution can view the lecturers of this institution.');
+
         return User::withWhereHas('institutionRoles', function ($query) use ($id) {
-            $query->where('name', 'Lecturer')
+            $query->where('name', AppConstants::ROLES['LECTURER'])
                 ->where('institution_id', $id);
         })
+            ->with('faculty', function ($query) use ($id) {
+                $query->where('faculties.institution_id', $id);
+            })
             ->get();
     }
 
-    public function createLecturer(array $data, int $institutionId): User
+    public function getAllLecturersByInstitutionIds(array $institutionIds, int $userId): Collection
+    {
+        if (empty($institutionIds)) {
+            return collect();
+        }
+
+        $adminRoleId = Role::where('name', AppConstants::ROLES['ADMIN'])->first()->id;
+
+        $institutionAdminCount = InstitutionRole::where('role_id', $adminRoleId)
+            ->where('user_id', $userId)
+            ->whereIn('institution_id', $institutionIds)
+            ->distinct()
+            ->count('institution_id');
+
+        abort_if(count(array_unique($institutionIds)) != $institutionAdminCount, Response::HTTP_FORBIDDEN, 'Only admins of these institutions can access the lecturers.');
+
+        return User::whereHas('institutionRoles', function ($query) use ($institutionIds) {
+            $query->where('name', AppConstants::ROLES['LECTURER'])
+                ->whereIn('institution_id', $institutionIds);
+        })
+            ->with('faculty.institution')
+            ->get();
+    }
+
+    public function createLecturer(array $data, int $institutionId, int $userId): User
     {
         // check if the current user is an admin of the institution
-        $isAdmin = User::whereHas('institutionRoles', function ($query) use ($institutionId) {
-            $query->where('name', 'Admin')
-                ->where('institution_id', $institutionId);
-        })
+        $isAdmin = $this->checkInstitutionAccess($institutionId, $userId);
+
+        abort_if(!$isAdmin, Response::HTTP_FORBIDDEN, 'Only admin of this institution can add lecturer to this institution.');
+
+        // check if faculty exists under this institution
+        $facultyExists = Faculty::where('id', $data['faculty_id'])
+            ->where('institution_id', $institutionId)
             ->exists();
 
-        if (!$isAdmin) {
-            throw new Exception('Only admin of this institution can add lecturer to this institution.', Response::HTTP_FORBIDDEN);
-        }
+        abort_if(!$facultyExists, Response::HTTP_UNPROCESSABLE_ENTITY, 'The selected faculty does not belong to this institution.');
 
-        $lecturerRoleId = Role::where('name', 'Lecturer')->first()->id;
-
-        // retrieve the existing user data of the new lecturer if existed
-        $lecturer = User::where(function ($query) use ($data) {
-            $query->orWhere('email', $data['email'])
-                ->orWhere('ic_no', $data['ic_no'])
+        // check if the email and the phone no of lecturer is occupied
+        $lecturerCredentialsTaken = User::where(function ($query) use ($data) {
+            $query->where('email', $data['email'])
                 ->orWhere('phone_no', $data['phone_no']);
         })
-            ->first();
-
-        // check if the user was already a lecturer of the current institution (if lecturer user data exists)
-        $lecturerRoleExists = InstitutionRole::where('institution_id', $institutionId)
-            ->where('role_id', $lecturerRoleId)
-            ->where('user_id', $lecturer->id ?? null)
+            ->where('ic_no', '!=', $data['ic_no'])
             ->exists();
 
-        if ($lecturerRoleExists) {
-            throw new Exception('Lecturer record already exists.', Response::HTTP_CONFLICT);
-        }
+        abort_if($lecturerCredentialsTaken, Response::HTTP_CONFLICT, 'The email or phone number is already taken.');
 
-        $lecturer = DB::transaction(function () use ($data, $lecturer, $institutionId, $lecturerRoleId) {
+        $lecturerRoleId = Role::where('name', AppConstants::ROLES['LECTURER'])->first()->id;
+
+        $lecturer = DB::transaction(function () use ($data, $institutionId, $lecturerRoleId) {
             // create a new lecturer user if not exists
-            if (!$lecturer) {
-                $lecturer = User::create([
+            $lecturer = User::firstOrCreate(
+                ['ic_no' => $data['ic_no']],
+                [
                     'name' => $data['name'],
                     'email' => $data['email'],
                     'ic_no' => $data['ic_no'],
                     'phone_no' => $data['phone_no'],
-                    'password' => password_hash(env('DEFAULT_USER_PASSWORD'), PASSWORD_DEFAULT),
-                ]);
-            }
+                    'password' => password_hash(config('services.auth.default_user_password'), PASSWORD_DEFAULT),
+                ]
+            );
 
-            InstitutionRole::create([
+            $facultyLecturer = FacultyLecturer::firstOrCreate([
+                'faculty_id' => $data['faculty_id'],
+                'lecturer_id' => $lecturer->id,
+            ]);
+
+            abort_if(!$facultyLecturer->wasRecentlyCreated, Response::HTTP_CONFLICT, 'Lecturer already in the current institution.');
+
+            $institutionRole = InstitutionRole::firstOrCreate([
                 'institution_id' => $institutionId,
                 'user_id' => $lecturer->id,
                 'role_id' => $lecturerRoleId
             ]);
 
-            return $lecturer->refresh();
+            abort_if(!$institutionRole->wasRecentlyCreated, Response::HTTP_CONFLICT, 'Lecturer already in the current institution.');
+
+            return $lecturer;
         });
 
         return $lecturer;
     }
 
-    public function updateLecturer(array $data, int $lecturerId, int $institutionId): User
+    public function removeLecturerFromInstitution(int $lecturerId, int $institutionId, int $userId): void
     {
         // check if the current user is an admin of the institution
-        $isAdmin = User::whereHas('institutionRoles', function ($query) use ($institutionId) {
-            $query->where('name', 'Admin')
-                ->where('institution_id', $institutionId);
-        })
-            ->exists();
+        $isAdmin = $this->checkInstitutionAccess($institutionId, $userId);
 
-        if (!$isAdmin) {
-            throw new Exception('Only admin of this institution can add lecturer to this institution.', Response::HTTP_FORBIDDEN);
-        }
+        abort_if(!$isAdmin, Response::HTTP_FORBIDDEN, 'Only admin of this institution can remove lecturer from this institution.');
 
-        // retrieve the existing lecturer user data
-        $lecturer = User::whereHas('institutionRoles', function ($query) {
-            $query->where('name', 'Lecturer');
-        })
-            ->where('id', $lecturerId)
-            ->first();
+        $lecturerRoleId = Role::where('name', AppConstants::ROLES['LECTURER'])->first()->id;
 
-        if (!$lecturer) {
-            throw new Exception('Lecturer record not found.', Response::HTTP_NOT_FOUND);
-        }
-
-        // check if the lecturer info was taken
-        $userExists = User::where(function ($query) use ($data) {
-            $query->where('email', $data['email'])
-                ->orWhere('ic_no', $data['ic_no'])
-                ->orWhere('phone_no', $data['phone_no']);
-        })
-            ->where('id', '!=', $lecturerId)
-            ->exists();
-
-        if ($userExists) {
-            throw new Exception('User info already taken (email, IC number or phone number).');
-        }
-
-        $lecturer->update([
-            'name' => $data['name'],
-            'email' => $data['email'],
-            'ic_no' => $data['ic_no'],
-            'phone_no' => $data['phone_no'],
-        ]);
-
-        return $lecturer->refresh();
-    }
-
-    public function removeLecturerFromInstitution(int $lecturerId, int $institutionId): void
-    {
-        $lecturerRoleId = Role::where('name', 'Lecturer')->first()->id;
-
-        // retrieve the existing lecturer data assigned to the current institution
-        $lecturer = User::whereHas('institutionRoles', function ($query) {
-            $query->where('name', 'Lecturer');
-        })
-            ->where('id', $lecturerId)
-            ->first();
-
-        if (!$lecturer) {
-            throw new Exception('Lecturer record not found.', Response::HTTP_NOT_FOUND);
-        }
+        $facultyIds = Faculty::where('institution_id', $institutionId)->pluck('id');
 
         // delete the institution role relation between this lecturer and institution
-        InstitutionRole::where('institution_id', $institutionId)
-            ->where('role_id', $lecturerRoleId)
-            ->where('user_id', $lecturerId)
-            ->delete();
+        $deleted = DB::transaction(function () use ($facultyIds, $institutionId, $lecturerId, $lecturerRoleId) {
+            $deleted = InstitutionRole::where('institution_id', $institutionId)
+                ->where('role_id', $lecturerRoleId)
+                ->where('user_id', $lecturerId)
+                ->delete();
+
+            FacultyLecturer::whereIn('faculty_id', $facultyIds)
+                ->where('lecturer_id', $lecturerId)
+                ->delete();
+
+            return $deleted;
+        });
+
+        abort_if(!$deleted, Response::HTTP_NOT_FOUND, 'Lecturer record not found.');
     }
 }

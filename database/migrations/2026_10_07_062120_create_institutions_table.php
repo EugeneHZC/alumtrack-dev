@@ -17,6 +17,7 @@ return new class extends Migration {
             $table->string('phone_no')->unique();
             $table->string('fax_no')->unique();
             $table->string('ssm_no')->unique();
+            $table->boolean('status')->default(true);
             $table->timestamps();
         });
     }

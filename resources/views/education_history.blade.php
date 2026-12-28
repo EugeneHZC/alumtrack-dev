@@ -4,6 +4,12 @@
 
 @section('content')
     <div>
+        @if (session('success'))
+            <div class="bg-green-100 text-green-700 rounded-2xl px-4 py-3 mb-5">
+                {{ session('success') }}
+            </div>
+        @endif
+
         @if ($errors->any())
             <div class="text-red-700 text-sm bg-red-300 p-4 rounded-xl">
                 @foreach ($errors->all() as $error)
@@ -43,27 +49,27 @@
                 <div class="form-row">
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">Start Month</label>
-                        <input type="number" class="form-control" name="start_month" id="start_month" placeholder="Start Month" min="1" max="12">
+                        <input type="number" class="form-control" name="start_month" id="start_month" placeholder="Start Month" min="1" max="12" value="{{ old('start_month') }}">
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">Start Year</label>
-                        <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year" required>
+                        <input type="number" class="form-control" name="start_year" id="start_year" placeholder="Start Year" required value="{{ old('start_year') }}">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">End Month</label>
-                        <input type="number" class="form-control" name="end_month" id="end_month" placeholder="End Month" min="1" max="12">
+                        <input type="number" class="form-control" name="end_month" id="end_month" placeholder="End Month" min="1" max="12" value="{{ old('end_month') }}">
                     </div>
                     <div class="input-group">
                         <label class="font-semibold text-slate-500">End Year</label>
-                        <input type="number" class="form-control" name="end_year" id="end_year" placeholder="End Year" required>
+                        <input type="number" class="form-control" name="end_year" id="end_year" placeholder="End Year" required value="{{ old('end_year') }}">
                     </div>
                 </div>
 
                 <div class="input-group">
                     <label class="font-semibold text-slate-500">CGPA</label>
-                    <input type="number" class="form-control" name="cgpa" id="cgpa" placeholder="CGPA" min="0" max="4" step="0.01">
+                    <input type="number" class="form-control" name="cgpa" id="cgpa" placeholder="CGPA" min="0" max="4" step="0.01" value="{{ old('cgpa') }}">
                 </div>
 
                 <hr class="text-slate-300 my-5">
@@ -161,32 +167,47 @@
             <table class="border-collapse w-full">
                 <thead>
                     <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
-                        <th class="pb-3">Institution</th>
-                        <th class="pb-3">Degree</th>
                         <th class="pb-3">Major</th>
-                        <th class="pb-3 text-center">Graduation Year</th>
+                        <th class="pb-3">Degree</th>
+                        <th class="pb-3">Institution</th>
+                        <th class="pb-3">Faculty</th>
+                        <th class="pb-3 text-center">Duration</th>
                         <th class="pb-3 text-center">CGPA</th>
+                        <th class="pb-3 text-center">Verification Status</th>
                         <th class="pb-3 text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @foreach ($educationHistory as $education)
-                        <tr>
-                            <td class="py-4 font-semibold" id="name">{{ $education->institution()->name }}</td>
-                            <td class="py-4" id="degree">{{ $education->degree }}</td>
-                            <td class="py-4" id="programme-name">{{ $education->programme->name }}</td>
-                            <td class="py-4 text-center" id="end_year">{{ $education->end_year }}</td>
-                            <td class="py-4 text-center" id="cgpa">{{ $education->cgpa }}</td>
-                            <td class="py-4 text-center text-slate-600">
-                                <div class="flex justify-evenly items-center">
-                                    <button class="cursor-pointer edit-btn" data-education-id="{{ $education->id }}" data-institution-id="{{ $education->institution()->id }}"
-                                        data-programme-id="{{ $education->programme_id }}" data-degree="{{ $education->degree }}" data-start-month="{{ $education->start_month }}"
-                                        data-start-year="{{ $education->start_year }}" data-end-month="{{ $education->end_month }}" data-end-year="{{ $education->end_year }}"
-                                        data-cgpa="{{ $education->cgpa }}"><i class="fa-solid fa-pen-to-square"></i></button>
-                                    <button class="cursor-pointer delete-btn"><i class="fa-solid fa-trash"></i></button>
-                                </div>
-                            </td>
-                        </tr>
+                                    <tr>
+                                        <td class="py-4 font-semibold" id="programme-name">{{ $education->programme->name }}</td>
+                                        <td class="py-4 font-semibold" id="degree">{{ $education->degree }}</td>
+                                        <td class="py-4" id="name">{{ $education->programme->faculty->institution->name }}</td>
+                                        <td class="py-4" id="name">{{ $education->programme->faculty->name }}</td>
+                                        <td class="py-4 text-center" id="duration">
+                                            {{ date('M', mktime(0, 0, 0, $education->start_month, 1)) }}
+                                            {{ $education->start_year }} -
+                                            {{ date('M', mktime(0, 0, 0, $education->end_month, 1)) }}
+                                            {{ $education->end_year }}
+                                        </td>
+                                        <td class="py-4 text-center" id="cgpa">{{ $education->cgpa }}</td>
+                                        <td class="py-4 text-center" id="verification-status">
+                                            <span class="badge badge-{{ match ($education->verification_status) {
+                            'Verified' => 'success',
+                            'Pending' => 'primary',
+                            default => 'danger'
+                        } }}">{{ $education->verification_status }}</span>
+                                        </td>
+                                        <td class="py-4 text-center text-slate-600">
+                                            <div class="flex justify-evenly items-center">
+                                                <button class="cursor-pointer edit-btn" data-education-id="{{ $education->id }}" data-institution-id="{{ $education->institution()->id }}"
+                                                    data-programme-id="{{ $education->programme_id }}" data-degree="{{ $education->degree }}" data-start-month="{{ $education->start_month }}"
+                                                    data-start-year="{{ $education->start_year }}" data-end-month="{{ $education->end_month }}" data-end-year="{{ $education->end_year }}"
+                                                    data-cgpa="{{ $education->cgpa }}"><i class="fa-solid fa-pen-to-square"></i></button>
+                                                <button class="cursor-pointer delete-btn"><i class="fa-solid fa-trash"></i></button>
+                                            </div>
+                                        </td>
+                                    </tr>
                     @endforeach
                 </tbody>
             </table>

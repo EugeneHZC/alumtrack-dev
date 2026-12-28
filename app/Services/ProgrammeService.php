@@ -7,21 +7,31 @@ use App\Models\Faculty;
 use App\Models\Programme;
 use App\Models\InstitutionRole;
 use App\Models\Role;
-use Exception;
+use App\Models\User;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 
 class ProgrammeService
 {
-    public function getProgrammesByInstitutionId(int $id): Collection
+    public function getProgrammesByInstitutionId(int $id, int $userId): Collection
     {
         return Programme::withWhereHas('faculty', function ($query) use ($id) {
             $query->where('institution_id', $id);
         })->get();
     }
 
-    public function getProgrammesByInstitutionIds(array $institutionIds): Collection
+    public function getProgrammesByInstitutionIds(array $institutionIds, int $userId): Collection
     {
+        $adminRoleId = Role::where('name', AppConstants::ROLES['ADMIN'])->first()->id;
+
+        $adminCount = InstitutionRole::where('user_id', $userId)
+            ->where('role_id', $adminRoleId)
+            ->whereIn('institution_id', $institutionIds)
+            ->distinct()
+            ->count('institution_id');
+
+        abort_if($adminCount !== count(array_unique($institutionIds)), Response::HTTP_FORBIDDEN, 'Unauthorized access.');
+
         return Programme::with('faculty.institution')
             ->whereHas('faculty', function ($query) use ($institutionIds) {
                 $query->whereIn('institution_id', $institutionIds);
@@ -38,9 +48,7 @@ class ProgrammeService
             ->where('role_id', $adminRoleId)
             ->exists();
 
-        if (!$isAdmin) {
-            throw new Exception('Unauthorized access.', Response::HTTP_FORBIDDEN);
-        }
+        abort_if(!$isAdmin, Response::HTTP_FORBIDDEN, 'Unauthorized access.');
     }
 
     public function createProgramme(array $data, int $userId): Programme
@@ -51,18 +59,14 @@ class ProgrammeService
             ->where('institution_id', $data['institution_id'])
             ->first();
 
-        if (!$faculty) {
-            throw new Exception('The selected faculty does not belong to this institution.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
+        abort_if(!$faculty, Response::HTTP_UNPROCESSABLE_ENTITY, 'The selected faculty does not belong to this institution.');
 
         $programmeExists = Programme::where('name', $data['name'])
             ->where('code', $data['code'])
             ->where('faculty_id', $data['faculty_id'])
             ->exists();
 
-        if ($programmeExists) {
-            throw new Exception('This programme already exists in the selected faculty.', Response::HTTP_CONFLICT);
-        }
+        abort_if($programmeExists, Response::HTTP_CONFLICT, 'This programme already exists in the selected faculty.');
 
         return Programme::create([
             'name' => $data['name'],
@@ -75,15 +79,18 @@ class ProgrammeService
     {
         $this->verifyInstitutionAccess($data['institution_id'], $userId);
 
-        $programme = Programme::with('faculty')->find($programmeId) ?? throw new Exception('Programme record not found.', Response::HTTP_NOT_FOUND);
+        $programme = Programme::withWhereHas('faculty', function ($query) use ($data) {
+            $query->where('institution_id', $data['institution_id']);
+        })
+            ->find($programmeId);
+
+        abort_if(!$programme, Response::HTTP_NOT_FOUND, 'Programme record not found.');
 
         $faculty = Faculty::where('id', $data['faculty_id'])
             ->where('institution_id', $data['institution_id'])
             ->first();
 
-        if (!$faculty) {
-            throw new Exception('The selected faculty does not belong to this institution.', Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
+        abort_if(!$faculty, Response::HTTP_UNPROCESSABLE_ENTITY, 'The selected faculty does not belong to this institution.');
 
         $programmesExist = Programme::where('name', $data['name'])
             ->where('code', $data['code'])
@@ -91,9 +98,7 @@ class ProgrammeService
             ->where('id', '!=', $programmeId)
             ->exists();
 
-        if ($programmesExist) {
-            throw new Exception('This programme already exists in the selected faculty.', Response::HTTP_CONFLICT);
-        }
+        abort_if($programmesExist, Response::HTTP_CONFLICT, 'This programme already exists in the selected faculty.');
 
         $programme->update([
             'name' => $data['name'],
@@ -108,9 +113,7 @@ class ProgrammeService
     {
         $programme = Programme::with('faculty')->find($programmeId);
 
-        if (!$programme) {
-            throw new Exception('Programme record not found.', Response::HTTP_NOT_FOUND);
-        }
+        abort_if(!$programme, Response::HTTP_NOT_FOUND, 'Programme record not found.');
 
         $this->verifyInstitutionAccess($programme->faculty->institution_id, $userId);
         $programme->delete();
