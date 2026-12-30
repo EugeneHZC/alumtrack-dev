@@ -136,6 +136,10 @@
                     success: function (data) {
                         $('#institution').prop('disabled', false);
                         updateStatisticsDisplay(data.data);
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.error(xhr.responseJSON?.message);
+                        alert(xhr.responseJSON?.message);
                     }
                 })
             }
@@ -171,7 +175,6 @@
                 data.alumniEmployments.forEach(employment => {
                     if (employment[0]) {
                         employment.forEach(e => {
-                            console.log(e);
                             list.append('<tr>' +
                                 '<td class="py-4">' + e.company_name + '</td>' +
                                 '<td class="py-4">' + e.state + ', ' + e.country + '</td>' +

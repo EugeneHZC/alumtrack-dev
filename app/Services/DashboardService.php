@@ -5,31 +5,44 @@ namespace App\Services;
 use App\Constants\AppConstants;
 use App\Models\Employment;
 use App\Models\Institution;
+use App\Models\InstitutionRole;
+use App\Models\Role;
 use App\Models\User;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 
 class DashboardService
 {
+    private array $institutionIds;
+    // private int $roleId;
+
     public function __construct(
-        private int $userId
+        private readonly int $userId,
+        private readonly string $role
     ) {
+        // $this->roleId = Role::where('name', $role)->first()->id;
+        $this->institutionIds = $this->getInstitutionIdsByRole($role);
     }
 
-    private function getInstitutionIdsArray(string $role, ?int $institutionId = null): array
+    private function resolveInstitutionIdsArray(?int $institutionId = null): array
     {
-        if ($institutionId) {
-            $this->verifyInstitutionAccess($institutionId);
-            return [$institutionId];
+        if (!$institutionId) {
+            return $this->institutionIds;
         }
 
-        $user = User::find($this->userId);
-        abort_if(!$user, Response::HTTP_NOT_FOUND, 'User not found with given ID.');
+        $this->verifyInstitutionAccess($institutionId);
+        return [$institutionId];
+    }
 
-        $institutionIds = $user->institutionRoles()
-            ->where('name', $role)
-            ->pluck('institution_roles.institution_id')
+    private function getInstitutionIdsByRole(string $role): array
+    {
+        $roleId = Role::where('name', $role)->first()->id;
+
+        $institutionIds = InstitutionRole::where('user_id', $this->userId)
+            ->where('role_id', $roleId)
+            ->pluck('institution_id')
             ->toArray();
 
         return $institutionIds;
@@ -37,25 +50,21 @@ class DashboardService
 
     private function verifyInstitutionAccess(int $institutionId): void
     {
-        $isUserAdmin = User::whereHas('institutionRoles', function ($query) use ($institutionId) {
-            $query->where('institution_roles.user_id', $this->userId)
-                ->where('institution_roles.institution_id', $institutionId)
-                ->where('name', AppConstants::ROLES['ADMIN']);
-        })->exists();
+        $isUserAuthorized = in_array($institutionId, $this->institutionIds);
 
-        abort_if(!$isUserAdmin, Response::HTTP_FORBIDDEN, 'Unauthorized access.');
+        abort_if(!$isUserAuthorized, Response::HTTP_FORBIDDEN, 'Unauthorized access.');
     }
 
     public function getInstitutionsByRoles(string $role): Collection
     {
-        $institutionIds = $this->getInstitutionIdsArray($role);
+        $institutionIds = $this->getInstitutionIdsByRole($role);
 
         return Institution::whereIn('id', $institutionIds)->get();
     }
 
     public function getTotalAlumni(?int $institutionId = null): int
     {
-        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
+        $institutionIds = $this->resolveInstitutionIdsArray($institutionId);
 
         return User::whereHas('institutionRoles', function ($query) use ($institutionIds) {
             $query->where('name', AppConstants::ROLES['ALUMNI'])
@@ -63,9 +72,19 @@ class DashboardService
         })->count();
     }
 
+    private function alumni(?int $institutionId = null)
+    {
+        $institutionIds = $this->resolveInstitutionIdsArray($institutionId);
+
+        return User::whereHas('institutionRoles', function ($query) use ($institutionIds) {
+            $query->where('name', AppConstants::ROLES['ALUMNI'])
+                ->whereIn('institution_roles.institution_id', $institutionIds);
+        });
+    }
+
     public function getEmploymentRate(?int $institutionId = null): float
     {
-        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
+        $institutionIds = $this->resolveInstitutionIdsArray($institutionId);
 
         $totalEmployments = User::whereHas('institutionRoles', function ($query) use ($institutionIds) {
             $query->where('name', AppConstants::ROLES['ALUMNI'])
@@ -76,10 +95,7 @@ class DashboardService
             })
             ->count();
 
-        $totalAlumni = User::whereHas('institutionRoles', function ($query) use ($institutionIds) {
-            $query->where('name', AppConstants::ROLES['ALUMNI'])
-                ->whereIn('institution_roles.institution_id', $institutionIds);
-        })->count();
+        $totalAlumni = $this->alumni($institutionId)->count();
 
         if ($totalAlumni == 0) {
             return 0;
@@ -88,27 +104,21 @@ class DashboardService
         return ($totalEmployments / $totalAlumni) * 100;
     }
 
-    public function getAlumniCountByEmploymentStatus(string $status, array $institutionIds): int
+    public function getAlumniCountByEmploymentStatus(): Collection
     {
-        return User::whereHas('latestEmployment', function ($query) use ($status) {
-            $query->where('employment_status', $status);
-        })
-            ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
-                $query->where('name', AppConstants::ROLES['ALUMNI'])
-                    ->whereIn('institution_roles.institution_id', $institutionIds);
-            })
-            ->count();
+        $alumni = $this->alumni()
+            ->with('latestEmployment')
+            ->get();
+
+        $counts = $alumni->pluck('latestEmployment')->filter()->countBy('employment_status');
+
+        return $counts->put('Unemployed', $alumni->count() - $counts->sum());
     }
 
     public function getAlumniEmployments(?int $institutionId = null): array
     {
-        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
-
-        return User::with('employments')
-            ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
-                $query->whereIn('institution_roles.institution_id', $institutionIds)
-                    ->where('name', AppConstants::ROLES['ALUMNI']);
-            })
+        return $this->alumni($institutionId)
+            ->with('employments')
             ->get()
             ->pluck('employments')
             ->toArray();
@@ -116,13 +126,10 @@ class DashboardService
 
     public function getAlumniEducation(?int $institutionId = null): array
     {
-        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
+        $institutionIds = $this->resolveInstitutionIdsArray($institutionId);
 
-        return User::with('education')
-            ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
-                $query->whereIn('institution_roles.institution_id', $institutionIds)
-                    ->where('name', AppConstants::ROLES['ALUMNI']);
-            })
+        return $this->alumni($institutionId)
+            ->with('education')
             ->get()
             ->pluck('education')
             ->toArray();
@@ -135,13 +142,10 @@ class DashboardService
 
     public function generateReport(?int $institutionId = null): string
     {
-        $institutionIds = $this->getInstitutionIdsArray(AppConstants::ROLES['ADMIN'], $institutionId);
+        $institutionIds = $this->resolveInstitutionIdsArray($institutionId);
 
-        $alumni = User::with('latestEmployment')
-            ->whereHas('institutionRoles', function ($query) use ($institutionIds) {
-                $query->where('name', AppConstants::ROLES['ALUMNI'])
-                    ->whereIn('institution_roles.institution_id', $institutionIds);
-            })
+        $alumni = $this->alumni($institutionId)
+            ->with('latestEmployment')
             ->get();
 
         $activeEmployment = $alumni->pluck('latestEmployment')->filter();

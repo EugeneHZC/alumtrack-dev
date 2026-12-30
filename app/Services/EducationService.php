@@ -5,9 +5,11 @@ namespace App\Services;
 use App\Constants\AppConstants;
 use App\Models\Education;
 use App\Models\InstitutionRole;
+use App\Models\Programme;
 use App\Models\Role;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class EducationService
 {
@@ -63,16 +65,27 @@ class EducationService
 
         abort_if($educationExists, Response::HTTP_CONFLICT, 'This education history already exists.');
 
-        $education = Education::create([
-            'degree' => $data['degree'],
-            'start_month' => $data['start_month'],
-            'start_year' => $data['start_year'],
-            'end_month' => $data['end_month'] ?? null,
-            'end_year' => $data['end_year'] ?? null,
-            'cgpa' => $data['cgpa'],
-            'programme_id' => $data['programme_id'],
-            'user_id' => $userId,
-        ]);
+
+        $education = DB::transaction(function () use ($data, $userId) {
+            $institutionId = Programme::find($data['programme_id'])->faculty->institution->id;
+
+            InstitutionRole::firstOrCreate([
+                'user_id' => $userId,
+                'institution_id' => $institutionId,
+                'role_id' => Role::where('name', AppConstants::ROLES['ALUMNI'])->first()->id
+            ]);
+
+            return Education::create([
+                'degree' => $data['degree'],
+                'start_month' => $data['start_month'],
+                'start_year' => $data['start_year'],
+                'end_month' => $data['end_month'] ?? null,
+                'end_year' => $data['end_year'] ?? null,
+                'cgpa' => $data['cgpa'],
+                'programme_id' => $data['programme_id'],
+                'user_id' => $userId,
+            ]);
+        });
 
         return $education;
     }
@@ -91,18 +104,30 @@ class EducationService
 
         abort_if($educationExists, Response::HTTP_CONFLICT, 'This education history already exists.');
 
-        $education->update([
-            'degree' => $data['degree'],
-            'start_month' => $data['start_month'],
-            'start_year' => $data['start_year'],
-            'end_month' => $data['end_month'] ?? null,
-            'end_year' => $data['end_year'] ?? null,
-            'cgpa' => $data['cgpa'],
-            'verification_status' => AppConstants::VERIFICATION_STATUS['PENDING'],
-            'programme_id' => $data['programme_id'],
-        ]);
+        DB::transaction(function () use ($data, $education, $userId) {
+            $oldInstitutionId = $education->programme->faculty->institution->id;
+            $institutionId = Programme::find($data['programme_id'])->faculty->institution->id;
 
-        return $education->refresh();
+            InstitutionRole::where('user_id', $userId)
+                ->where('role_id', Role::where('name', AppConstants::ROLES['ALUMNI'])->first()->id)
+                ->where('institution_id', $oldInstitutionId)
+                ->update([
+                    'institution_id' => $institutionId
+                ]);
+
+            $education->update([
+                'degree' => $data['degree'],
+                'start_month' => $data['start_month'],
+                'start_year' => $data['start_year'],
+                'end_month' => $data['end_month'] ?? null,
+                'end_year' => $data['end_year'] ?? null,
+                'cgpa' => $data['cgpa'],
+                'verification_status' => AppConstants::VERIFICATION_STATUS['PENDING'],
+                'programme_id' => $data['programme_id'],
+            ]);
+        });
+
+        return $education;
     }
 
     public function deleteEducation(int $id, int $userId): void

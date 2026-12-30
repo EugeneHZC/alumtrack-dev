@@ -23,5 +23,10 @@ class Programme extends Model
     {
         return $this->belongsTo(Faculty::class);
     }
+
+    public function institution(): Institution
+    {
+        return $this->faculty->institution;
+    }
 }
 

@@ -16,7 +16,7 @@ class DashboardController extends Controller
 
     public function __construct(
     ) {
-        $this->dashboardService = new DashboardService(auth()->id());
+        $this->dashboardService = new DashboardService(auth()->id(), AppConstants::ROLES['ADMIN']);
     }
 
     private function getStatistics(?int $institutionId = null): array
@@ -27,14 +27,8 @@ class DashboardController extends Controller
         $employmentRate = $this->dashboardService->getEmploymentRate($institutionId);
         $alumniEmployments = $this->dashboardService->getAlumniEmployments($institutionId);
         $alumniEducation = $this->dashboardService->getAlumniEducation($institutionId);
-        $employmentStatusCount = [];
 
-        $institutionIds = $institutionId ? [$institutionId] : $institutions->pluck('id')->toArray();
-
-        foreach (array_values(AppConstants::EMPLOYMENT_STATUS) as $status) {
-            $alumniCount = $this->dashboardService->getAlumniCountByEmploymentStatus($status, $institutionIds);
-            $employmentStatusCount[$status] = $alumniCount;
-        }
+        $employmentStatusCount = $this->dashboardService->getAlumniCountByEmploymentStatus();
 
         return [
             'totalAlumni' => $totalAlumni,
