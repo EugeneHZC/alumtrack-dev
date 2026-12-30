@@ -72,7 +72,7 @@
                     </div>
                 </div>
 
-                @if (auth()->id() == $profile->id)
+                @if ($profile->id == auth()->id())
                     <div>
                         <button class="btn btn-primary" id="edit-profile-btn"><i class="fa-solid fa-pen-to-square"></i> &nbsp; Edit Profile</button>
                     </div>
@@ -115,6 +115,99 @@
                     </div>
                 @endif
             </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 p-6 mt-5 overflow-x-auto">
+            <h3 class="text-xl font-bold mb-5">Education</h3>
+            <table class="border-collapse w-full">
+                <thead>
+                    <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
+                        <th class="pb-3">Major</th>
+                        <th class="pb-3">Degree</th>
+                        <th class="pb-3">Institution</th>
+                        <th class="pb-3">Faculty</th>
+                        <th class="pb-3 text-center">Duration</th>
+                        <th class="pb-3 text-center">CGPA</th>
+                        <th class="pb-3 text-center">Verification Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    @forelse ($profile->education as $education)
+                                    <tr>
+                                        <td class="py-4 font-semibold">{{ $education->programme->name }}</td>
+                                        <td class="py-4 font-semibold">{{ $education->degree }}</td>
+                                        <td class="py-4">{{ $education->programme->faculty->institution->name }}</td>
+                                        <td class="py-4">{{ $education->programme->faculty->name }}</td>
+                                        <td class="py-4 text-center">
+                                            {{ $education->start_month ? date('M', mktime(0, 0, 0, $education->start_month, 1)) . ' ' : '' }}{{ $education->start_year }} -
+                                            {{ $education->end_month ? date('M', mktime(0, 0, 0, $education->end_month, 1)) . ' ' : '' }}{{ $education->end_year }}
+                                        </td>
+                                        <td class="py-4 text-center">{{ $education->cgpa }}</td>
+                                        <td class="py-4 text-center">
+                                            <span class="badge badge-{{ match ($education->verification_status) {
+                            'Verified' => 'success',
+                            'Pending' => 'primary',
+                            default => 'danger'
+                        } }}">{{ $education->verification_status }}</span>
+                                        </td>
+                                    </tr>
+                    @empty
+                        <tr>
+                            <td class="py-4 text-center text-slate-500" colspan="7">No education records found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-100 p-6 mt-5 overflow-x-auto">
+            <h3 class="text-xl font-bold mb-5">Employment</h3>
+            <table class="border-collapse w-full">
+                <thead>
+                    <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
+                        <th class="pb-3">Company</th>
+                        <th class="pb-3">Job Details</th>
+                        <th class="pb-3">Contact Person</th>
+                        <th class="pb-3">Address</th>
+                        <th class="pb-3">Sector</th>
+                        <th class="pb-3 text-center">Duration</th>
+                        <th class="pb-3 text-center">Employment Type</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-sm">
+                    @forelse ($profile->employments as $employment)
+                        <tr>
+                            <td class="py-4">
+                                <p class="font-semibold">{{ $employment->company_name }}</p>
+                                <p>{{ $employment->company_email }}</p>
+                                <p>{{ $employment->company_phone }}</p>
+                            </td>
+                            <td class="py-4">
+                                <p class="font-semibold">{{ $employment->job_title }} ({{ $employment->department }})</p>
+                                <p>{{ $employment->job_description }}</p>
+                            </td>
+                            <td class="py-4">
+                                <p class="font-semibold">{{ $employment->contact_person_name }}</p>
+                                <p>{{ $employment->contact_person_email }}</p>
+                                <p>{{ $employment->contact_person_phone }}</p>
+                            </td>
+                            <td class="py-4">{{ $employment->address }}</td>
+                            <td class="py-4">{{ $employment->sector }}</td>
+                            <td class="py-4 text-center">
+                                {{ date('M', mktime(0, 0, 0, $employment->start_month, 1)) }}
+                                {{ $employment->start_year }} -
+                                {{ $employment->end_month ? date('M', mktime(0, 0, 0, $employment->end_month, 1)) : 'Current' }}
+                                {{ $employment->end_year ?? '' }}
+                            </td>
+                            <td class="py-4 text-center">{{ $employment->employment_type }}</td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td class="py-4 text-center text-slate-500" colspan="7">No employment records found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
         </div>
     </div>
 @endsection

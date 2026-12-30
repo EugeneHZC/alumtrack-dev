@@ -9,7 +9,16 @@ class ProfileService
 {
     public function getProfileByUserId(int $userId): User
     {
-        return User::find($userId);
+        return User::with([
+            'education' => function ($query) {
+                $query->with('programme.faculty.institution')
+                    ->orderByDesc('end_year');
+            },
+            'employments' => function ($query) {
+                $query->orderByRaw('end_year IS NULL DESC')
+                    ->orderByDesc('end_year');
+            },
+        ])->findOrFail($userId);
     }
 
     public function updateProfile(array $data, int $userId): User
