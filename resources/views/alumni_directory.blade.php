@@ -27,40 +27,13 @@
 @section('script')
     <script>
         $(document).ready(function () {
-            $('#start_year, #end_year').mask('0000');
-
-            $('#add-education-button').click(function (e) {
-                e.preventDefault();
-                $('dialog input').val('');
-                document.getElementById('add-education-modal').showModal();
-            });
-
-            $('.cancel-btn').click(function (e) {
-                e.preventDefault();
-                closeModal();
-            });
-
-            $('.edit-btn').click(function (e) {
-                e.preventDefault();
-                let data = $(this).data();
-                $('#edit-education-modal #name').val(data.name);
-                $('#edit-education-modal #degree').val(data.degree);
-                $('#edit-education-modal #start_year').val(data.startYear);
-                $('#edit-education-modal #end_year').val(data.endYear);
-                document.getElementById('edit-education-modal').showModal();
-            });
-
-            $('.delete-btn').click(function (e) {
-                e.preventDefault();
-                document.getElementById('delete-education-modal').showModal();
-            });
-
             function loadAlumni(page) {
                 $.ajax({
                     method: "GET",
                     url: "{{ route('alumni.search') }}",
                     data: {
                         q: $('#search').val(),
+                        connect_requests: true,
                         page: page
                     },
                     success: function (data) {
@@ -95,6 +68,81 @@
             function closeModal() {
                 $('dialog[open]')[0].close();
             }
+
+            $(document).on('click', '.connect-btn', function (e) {
+                const button = $(this);
+                const recipientId = $(this).data().alumniId;
+
+                $.ajax({
+                    method: "POST",
+                    url: "{{ route('alumni.connect') }}",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        recipient_id: recipientId
+                    },
+                    success: function (data) {
+                        if (data.result) {
+                            button.text('Requested').removeClass('btn-primary').addClass('btn-secondary');
+                        } else {
+                            button.text('Connect').removeClass('btn-secondary').addClass('btn-primary');
+                        }
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.error(xhr.responseJSON?.message);
+                        alert(xhr.responseJSON?.message);
+                    }
+                });
+            });
+
+            $(document).on('click', '.accept-btn', function (e) {
+                const button = $(this);
+                const requesterId = $(this).data().alumniId;
+
+                $.ajax({
+                    method: "POST",
+                    url: "{{ route('alumni.connect.accept') }}",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        requester_id: requesterId
+                    },
+                    success: function (data) {
+                        button.text('Connected')
+                            .removeClass('btn-success')
+                            .removeClass('accept-btn')
+                            .addClass('reject-btn')
+                            .addClass('btn-secondary');
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.error(xhr.responseJSON?.message);
+                        alert(xhr.responseJSON?.message);
+                    }
+                });
+            });
+
+            $(document).on('click', '.reject-btn', function (e) {
+                const button = $(this);
+                const requesterId = $(this).data().alumniId;
+
+                $.ajax({
+                    method: "POST",
+                    url: "{{ route('alumni.connect.reject') }}",
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        requester_id: requesterId
+                    },
+                    success: function (data) {
+                        button.text('Connect')
+                            .removeClass('btn-secondary')
+                            .removeClass('reject-btn')
+                            .addClass('connect-btn')
+                            .addClass('btn-primary');
+                    },
+                    error: function (xhr, textStatus, errorThrown) {
+                        console.error(xhr.responseJSON?.message);
+                        alert(xhr.responseJSON?.message);
+                    }
+                });
+            });
         });
     </script>
 @endsection

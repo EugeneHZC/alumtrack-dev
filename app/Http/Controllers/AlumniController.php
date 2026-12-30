@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\View\View;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class AlumniController extends Controller
 {
@@ -22,10 +23,18 @@ class AlumniController extends Controller
         return view('alumni_directory', compact('alumni'));
     }
 
+    public function connectRequestsIndex(): View
+    {
+        $alumni = $this->alumniService->getReceivedConnects(auth()->id());
+        return view('connect_requests', compact('alumni'));
+    }
+
     public function searchAlumni(Request $request): JsonResponse
     {
         try {
-            $alumni = $this->alumniService->getAllAlumni($request->query('q'));
+            $alumni = $request->boolean('connect_requests') ?
+                $this->alumniService->getAllAlumni($request->query('q')) :
+                $this->alumniService->getReceivedConnects(auth()->id(), $request->query('q'));
 
             $html = '';
             foreach ($alumni as $alumnus) {
@@ -33,7 +42,52 @@ class AlumniController extends Controller
             }
 
             return response()->json(['html' => $html, 'pagination_links' => $alumni->links()->toHtml()]);
-        } catch (Exception $e) {
+        } catch (HttpException $e) {
+            return response()->json(['error' => $e->getMessage()], $e->getCode());
+        }
+    }
+
+    public function connect(Request $request): JsonResponse
+    {
+        try {
+            $validatedData = $request->validate([
+                'recipient_id' => 'required|integer|exists:users,id',
+            ]);
+
+            $result = $this->alumniService->connect(auth()->id(), $validatedData['recipient_id']);
+
+            return response()->json(['result' => $result]);
+        } catch (HttpException $e) {
+            return response()->json(['error' => $e->getMessage()], $e->getCode());
+        }
+    }
+
+    public function accept(Request $request): JsonResponse
+    {
+        try {
+            $validatedData = $request->validate([
+                'requester_id' => 'required|integer|exists:users,id',
+            ]);
+
+            $this->alumniService->accept($validatedData['requester_id'], auth()->id());
+
+            return response()->json(['success' => 'Request accepted.']);
+        } catch (HttpException $e) {
+            return response()->json(['error' => $e->getMessage()], $e->getCode());
+        }
+    }
+
+    public function reject(Request $request): JsonResponse
+    {
+        try {
+            $validatedData = $request->validate([
+                'requester_id' => 'required|integer|exists:users,id',
+            ]);
+
+            $this->alumniService->reject($validatedData['requester_id'], auth()->id());
+
+            return response()->json(['success' => 'Request rejected.']);
+        } catch (HttpException $e) {
             return response()->json(['error' => $e->getMessage()], $e->getCode());
         }
     }

@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             EmploymentSeeder::class,
             InstitutionRoleSeeder::class,
             FacultyLecturerSeeder::class,
+            AlumniConnectSeeder::class,
         ]);
     }
 }

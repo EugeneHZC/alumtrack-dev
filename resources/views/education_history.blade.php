@@ -200,10 +200,12 @@
                                         </td>
                                         <td class="py-4 text-center text-slate-600">
                                             <div class="flex justify-evenly items-center">
-                                                <button class="cursor-pointer edit-btn" data-education-id="{{ $education->id }}" data-institution-id="{{ $education->institution()->id }}"
-                                                    data-programme-id="{{ $education->programme_id }}" data-degree="{{ $education->degree }}" data-start-month="{{ $education->start_month }}"
-                                                    data-start-year="{{ $education->start_year }}" data-end-month="{{ $education->end_month }}" data-end-year="{{ $education->end_year }}"
-                                                    data-cgpa="{{ $education->cgpa }}"><i class="fa-solid fa-pen-to-square"></i></button>
+                                                @if ($education->verification_status != 'Verified')
+                                                    <button class="cursor-pointer edit-btn" data-education-id="{{ $education->id }}" data-institution-id="{{ $education->institution()->id }}"
+                                                        data-programme-id="{{ $education->programme_id }}" data-degree="{{ $education->degree }}" data-start-month="{{ $education->start_month }}"
+                                                        data-start-year="{{ $education->start_year }}" data-end-month="{{ $education->end_month }}" data-end-year="{{ $education->end_year }}"
+                                                        data-cgpa="{{ $education->cgpa }}"><i class="fa-solid fa-pen-to-square"></i></button>
+                                                @endif
                                                 <button class="cursor-pointer delete-btn"><i class="fa-solid fa-trash"></i></button>
                                             </div>
                                         </td>

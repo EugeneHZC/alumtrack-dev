@@ -88,4 +88,14 @@ class User extends Authenticatable
             ])
             ->withTimestamps();
     }
+
+    public function receivedConnects(): HasMany
+    {
+        return $this->hasMany(AlumniConnect::class, 'recipient_id');
+    }
+
+    public function requestedConnects(): HasMany
+    {
+        return $this->hasMany(AlumniConnect::class, 'requester_id');
+    }
 }

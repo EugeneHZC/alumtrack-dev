@@ -30,6 +30,9 @@
             <li class="nav-link {{ request()->routeIs('alumni_directory') ? 'active-nav-link' : '' }}">
                 <i class="fa-solid fa-users"></i><a href="{{ route('alumni_directory') }}">Alumni Directory</a>
             </li>
+            <li class="nav-link {{ request()->routeIs('connect_requests') ? 'active-nav-link' : '' }}">
+                <i class="fa-solid fa-user-plus"></i><a href="{{ route('connect_requests') }}">Connect Requests</a>
+            </li>
             @if (auth()->user()->hasRole('Admin'))
                 <li class="nav-link {{ request()->routeIs('institutions') ? 'active-nav-link' : '' }}">
                     <i class="fa-solid fa-school"></i><a href="{{ route('institutions') }}">Institutions</a>

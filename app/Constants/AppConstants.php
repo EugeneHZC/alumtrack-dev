@@ -38,6 +38,6 @@ class AppConstants
 
     public const CONNECT_STATUS = [
         'PENDING' => 'Pending',
-        'APPROVED' => 'Approved'
+        'ACCEPTED' => 'Accepted'
     ];
 }

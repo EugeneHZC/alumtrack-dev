@@ -54,6 +54,7 @@
                         <th class="pb-3">Major</th>
                         <th class="pb-3">Degree</th>
                         <th class="pb-3">Institution</th>
+                        <th class="pb-3">Faculty</th>
                         <th class="pb-3 text-center">Duration</th>
                         <th class="pb-3 text-center">CGPA</th>
                         <th class="pb-3 text-center">Verification Status</th>
@@ -66,6 +67,7 @@
                                         <td class="py-4 font-semibold" id="programme-name">{{ $e->programme->name }}</td>
                                         <td class="py-4 font-semibold" id="degree">{{ $e->degree }}</td>
                                         <td class="py-4" id="name">{{ $e->institution()->name }}</td>
+                                        <td class="py-4">{{ $e->programme->faculty->name }}</td>
                                         <td class="py-4 text-center" id="duration">
                                             {{ date('M', mktime(0, 0, 0, $e->start_month, 1)) }}
                                             {{ $e->start_year }} -
@@ -130,6 +132,7 @@
                             '<tr><td class="py-4 font-semibold">' + e.programme.name + '</td>' +
                             '<td class="py-4 font-semibold">' + e.degree + '</td>' +
                             '<td class="py-4">' + e.programme.faculty.institution.name + '</td>' +
+                            '<td class="py-4">' + e.programme.faculty.name + '</td>' +
                             '<td class="py-4 text-center">' + formatMonthYear(e.start_month, e.start_year) + ' - ' + formatMonthYear(e.end_month, e.end_year) + '</td>' +
                             '<td class="py-4 text-center">' + e.cgpa + '</td>' +
                             '<td class="py-4 text-center"><span class="badge badge-' + statusColor + '">' + e.verification_status + '</span></td>' +

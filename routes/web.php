@@ -33,6 +33,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/education-verification', [EducationController::class, 'educationVerificationIndex'])->name('education_verification');
     Route::get('/employment-journey', [EmploymentController::class, 'index'])->name('employment_journey');
     Route::get('/alumni-directory', [AlumniController::class, 'index'])->name('alumni_directory');
+    Route::get('/connect-requests', [AlumniController::class, 'connectRequestsIndex'])->name('connect_requests');
     Route::get('/institutions', [InstitutionController::class, 'index'])->name('institutions');
     Route::get('/lecturers', [LecturerController::class, 'index'])->name('lecturers');
     Route::get('/programmes', [ProgrammeController::class, 'index'])->name('programmes');
@@ -58,6 +59,9 @@ Route::middleware('auth')->group(function () {
 
         Route::prefix('alumni')->group(function () {
             Route::get('/search', [AlumniController::class, 'searchAlumni'])->name('alumni.search');
+            Route::post('/connect', [AlumniController::class, 'connect'])->name('alumni.connect');
+            Route::post('/connect/accept', [AlumniController::class, 'accept'])->name('alumni.connect.accept');
+            Route::post('/connect/reject', [AlumniController::class, 'reject'])->name('alumni.connect.reject');
         });
 
         Route::prefix('institutions')->group(function () {
