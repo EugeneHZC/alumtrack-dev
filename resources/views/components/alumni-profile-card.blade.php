@@ -9,7 +9,7 @@
                 <div>
                     <h4 class="text-lg font-semibold">{{ $alumnus->name }}</h4>
                     @if($alumnus->employments->isNotEmpty())
-                        <p class="text-indigo-500 text-sm"><i class="fa-solid fa-briefcase"></i> {{ $alumnus->employments->first()->job_title }}</p>
+                        <p class="text-indigo-500 text-sm"><i class="fa-solid fa-briefcase"></i> {{ $alumnus->employments->first()->job_title }} at {{ $alumnus->employments->first()->company_name }}</p>
                     @else
                         <p class="text-indigo-500 text-sm"><i class="fa-solid fa-briefcase"></i> Unemployed</p>
                     @endif
@@ -25,7 +25,11 @@
             <hr class="text-slate-200 my-3">
 
             <div class="flex justify-between items-center">
-                <p class="text-slate-500 text-sm"><i class="fa-solid fa-location-dot"></i> New York, NY</p>
+                @if($alumnus->employments->isNotEmpty())
+                    <p class="text-slate-500 text-sm"><i class="fa-solid fa-location-dot"></i> {{ $alumnus->employments->first()->address }}</p>
+                @else
+                    <p class="text-slate-500 text-sm"><i class="fa-solid fa-location-dot"></i> Location unavailable</p>
+                @endif
                 <button class="btn btn-primary w-fit">Connect</button>
             </div>
         </div>

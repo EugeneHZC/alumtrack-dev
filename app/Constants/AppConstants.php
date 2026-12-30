@@ -17,7 +17,13 @@ class AppConstants
         'DOCTORATE' => 'Doctorate',
     ];
 
-    public const EMPLOYMENT_STATUS = [
+    public const SECTOR = [
+        'GOV' => 'Government',
+        'PRIVATE' => 'Private',
+        'NGO' => 'Non-government Organization',
+    ];
+
+    public const EMPLOYMENT_TYPE = [
         'FULL_TIME' => 'Full-time',
         'PART_TIME' => 'Part-time',
         'SELF_EMPLOYED' => 'Self-employed',
@@ -28,5 +34,10 @@ class AppConstants
         'ADMIN' => 'Admin',
         'LECTURER' => 'Lecturer',
         'ALUMNI' => 'Alumni'
+    ];
+
+    public const CONNECT_STATUS = [
+        'PENDING' => 'Pending',
+        'APPROVED' => 'Approved'
     ];
 }

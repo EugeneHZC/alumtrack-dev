@@ -12,14 +12,21 @@ class Employment extends Model
 
     protected $fillable = [
         'company_name',
-        'state',
-        'country',
+        'company_email',
+        'company_phone',
         'job_title',
+        'department',
+        'address',
+        'contact_person_name',
+        'contact_person_email',
+        'contact_person_phone',
+        'job_description',
+        'sector',
+        'employment_type',
         'start_month',
         'start_year',
         'end_month',
         'end_year',
-        'employment_status',
         'user_id',
     ];
 }

@@ -28,7 +28,7 @@ class DashboardController extends Controller
         $alumniEmployments = $this->dashboardService->getAlumniEmployments($institutionId);
         $alumniEducation = $this->dashboardService->getAlumniEducation($institutionId);
 
-        $employmentStatusCount = $this->dashboardService->getAlumniCountByEmploymentStatus();
+        $employmentTypeCount = $this->dashboardService->getAlumniCountByEmploymentType();
 
         return [
             'totalAlumni' => $totalAlumni,
@@ -36,7 +36,7 @@ class DashboardController extends Controller
             'employmentRate' => $employmentRate,
             'alumniEmployments' => $alumniEmployments,
             'alumniEducation' => $alumniEducation,
-            'employmentStatusCount' => $employmentStatusCount,
+            'employmentTypeCount' => $employmentTypeCount,
             'institutions' => $institutions
         ];
     }

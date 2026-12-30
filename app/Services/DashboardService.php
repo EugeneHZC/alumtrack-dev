@@ -104,13 +104,13 @@ class DashboardService
         return ($totalEmployments / $totalAlumni) * 100;
     }
 
-    public function getAlumniCountByEmploymentStatus(): Collection
+    public function getAlumniCountByEmploymentType(): Collection
     {
         $alumni = $this->alumni()
             ->with('latestEmployment')
             ->get();
 
-        $counts = $alumni->pluck('latestEmployment')->filter()->countBy('employment_status');
+        $counts = $alumni->pluck('latestEmployment')->filter()->countBy('employment_type');
 
         return $counts->put('Unemployed', $alumni->count() - $counts->sum());
     }
@@ -154,11 +154,14 @@ class DashboardService
             'total_alumni' => $alumni->count(),
             'with_active_employment' => $activeEmployment->count(),
             'without_active_employment_record' => $alumni->count() - $activeEmployment->count(),
-            'status_breakdown' => $activeEmployment->countBy('employment_status'),
+            'type_breakdown' => $activeEmployment->countBy('employment_type'),
             'top_job_titles' => $this->getTopFields($activeEmployment, 'job_title'),
             'top_employers' => $this->getTopFields($activeEmployment, 'company_name'),
-            'top_states' => $this->getTopFields($activeEmployment, 'state'),
-            'top_countries' => $this->getTopFields($activeEmployment, 'country'),
+            'top_sectors' => $this->getTopFields($activeEmployment, 'sector'),
+            'top_addresses' => $this->getTopFields(
+                $activeEmployment->filter(fn (Employment $employment) => filled($employment->address)),
+                'address'
+            ),
         ];
 
         $text = Http::withHeaders(['x-goog-api-key' => config('services.gemini.key')])
@@ -171,12 +174,12 @@ class DashboardService
                             [
                                 'text' => "You are writing a report for the administrators of an alumni tracking system.
                                             Using only the JSON data below, write a concise report with these sections:
-                                            1. Employment summary: employment rate and status breakdown
+                                            1. Employment summary: employment rate and employment type breakdown
                                             2. Graduate outcomes by graduation year
                                             3. Comparison by programme or faculty
                                             4. Career fields: top industries, job titles and employers
                                             5. Time to first job
-                                            6. Alumni locations by state or country
+                                            6. Alumni locations by work address
                                             7. Key insights: up to 4, each stating the finding, the figures behind it and why it matters. Consider gaps between programmes, changes across years, fit between programme and job, reliance on one industry or employer, and missing data. Do not claim causes the data does not show.
                                             8. Recommendations: up to 3 actions, each linked to an insight
 

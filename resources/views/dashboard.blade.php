@@ -58,7 +58,7 @@
 
         <div class="grid grid-cols-1 gap-5">
             <div class="card mb-5 flex flex-col gap-5 h-fit">
-                <h3 class="font-bold text-lg mb-3 text-center">Employment Status Chart</h3>
+                <h3 class="font-bold text-lg mb-3 text-center">Employment Type Chart</h3>
                 <canvas id="employment-pie-chart"></canvas>
             </div>
 
@@ -67,12 +67,13 @@
                     <caption class="font-bold text-lg mb-5">Alumni Employments</caption>
                     <thead>
                         <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
-                            <th class="pb-3">Company Name</th>
-                            <th class="pb-3">Location</th>
-                            <th class="pb-3">Job Title</th>
-                            <th class="pb-3 text-center">Year Entered</th>
-                            <th class="pb-3 text-center">Year Quit</th>
-                            <th class="pb-3 text-center">Employment Status</th>
+                            <th class="pb-3">Company</th>
+                            <th class="pb-3">Job Details</th>
+                            <th class="pb-3">Contact Person</th>
+                            <th class="pb-3">Address</th>
+                            <th class="pb-3">Sector</th>
+                            <th class="pb-3 text-center">Duration</th>
+                            <th class="pb-3 text-center">Employment Type</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 text-sm" id="employments-list">
@@ -151,16 +152,16 @@
                 $('#employment-rate-label').text(Number(data.employmentRate).toFixed(2) + '%');
 
                 // update pie chart
-                const employmentStatusCount = data.employmentStatusCount;
-                const status = Object.keys(employmentStatusCount);
-                const count = Object.values(employmentStatusCount);
+                const employmentTypeCount = data.employmentTypeCount;
+                const employmentTypes = Object.keys(employmentTypeCount);
+                const count = Object.values(employmentTypeCount);
 
                 pieChart?.destroy();
 
                 pieChart = new Chart($('#employment-pie-chart'), {
                     type: "pie",
                     data: {
-                        labels: status,
+                        labels: employmentTypes,
                         datasets: [{
                             data: count,
                             backgroundColor: ['#4f46e5', '#16a34a', '#f59e0b', '#ef4444', '#0ea5e9', '#94a3b8'],
@@ -174,15 +175,25 @@
 
                 data.alumniEmployments.forEach(employment => {
                     if (employment[0]) {
+                        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
                         employment.forEach(e => {
-                            list.append('<tr>' +
-                                '<td class="py-4">' + e.company_name + '</td>' +
-                                '<td class="py-4">' + e.state + ', ' + e.country + '</td>' +
-                                '<td class="py-4">' + e.job_title + '</td>' +
-                                '<td class="py-4 text-center">' + e.start_year + '</td>' +
-                                '<td class="py-4 text-center">' + (e.end_year ?? '-') + '</td>' +
-                                '<td class="py-4 text-center">' + e.employment_status + '</td>' +
-                                '</tr>');
+                            list.append(
+                                '<tr><td class="py-4"><p class="font-semibold">' + e.company_name + '</p>' +
+                                '<p>' + e.company_email + '</p>' +
+                                '<p>' + e.company_phone + '</p></td>' +
+                                '<td class="py-4"><p class="font-semibold">' + e.job_title + ' (' + e.department + ')</p>' +
+                                '<p>' + e.job_description + '</p></td>' +
+                                '<td class="py-4"><p class="font-semibold">' + e.contact_person_name + '</p>' +
+                                '<p>' + e.contact_person_email + '</p>' +
+                                '<p>' + e.contact_person_phone + '</p></td>' +
+                                '<td class="py-4">' + e.address + '</td>' +
+                                '<td class="py-4">' + e.sector + '</td>' +
+                                '<td class="py-4 text-center">' + (months[e.start_month - 1] ?? '') + ' ' + e.start_year + ' - ' +
+                                (months[e.end_month - 1] ?? 'Current') + ' ' + (e.end_year ?? '') + '</td>' +
+                                '<td class="py-4 text-center">' + e.employment_type + '</td>' +
+                                '</tr>'
+                            );
                         });
                     }
                 });

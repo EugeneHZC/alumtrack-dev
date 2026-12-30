@@ -32,8 +32,9 @@ class EmploymentController extends Controller
     public function index(): View
     {
         $employments = $this->employmentService->getEmploymentByUserId(auth()->id());
-        $employmentStatus = AppConstants::EMPLOYMENT_STATUS;
-        return view('employment_journey', compact('employments', 'employmentStatus'));
+        $employmentTypes = AppConstants::EMPLOYMENT_TYPE;
+        $sectors = AppConstants::SECTOR;
+        return view('employment_journey', compact('employments', 'employmentTypes', 'sectors'));
     }
 
     public function addEmployment(Request $request): RedirectResponse
@@ -41,14 +42,21 @@ class EmploymentController extends Controller
         try {
             $validatedData = $request->validate([
                 'company_name' => 'required|string|max:255',
-                'state' => 'required|string|max:255',
-                'country' => 'required|string|max:255',
+                'company_email' => 'required|email|max:255',
+                'company_phone' => 'required|string|max:50',
                 'job_title' => 'required|string|max:255',
+                'department' => 'required|string|max:255',
+                'address' => 'required|string',
+                'contact_person_name' => 'required|string|max:255',
+                'contact_person_email' => 'required|email|max:255',
+                'contact_person_phone' => 'required|string|max:50',
+                'job_description' => 'required|string',
+                'sector' => 'required|string|in:' . implode(',', array_values(AppConstants::SECTOR)),
                 'start_month' => 'required|integer|min:1|max:12',
                 'start_year' => 'required|integer|min:1900|max:' . date('Y'),
                 'end_month' => 'nullable|integer|min:1|max:12',
                 'end_year' => 'nullable|integer|min:1900|max:' . date('Y'),
-                'employment_status' => 'required|string|in:' . implode(',', array_values(AppConstants::EMPLOYMENT_STATUS))
+                'employment_type' => 'required|string|in:' . implode(',', array_values(AppConstants::EMPLOYMENT_TYPE))
             ]);
 
             if (!$this->validateMonthYear($validatedData['start_month'] ?? null, $validatedData['end_month'] ?? null, $validatedData['start_year'], $validatedData['end_year'] ?? null)) {
@@ -57,14 +65,21 @@ class EmploymentController extends Controller
 
             $this->employmentService->createEmployment([
                 'company_name' => $validatedData['company_name'],
-                'state' => $validatedData['state'],
-                'country' => $validatedData['country'],
+                'company_email' => $validatedData['company_email'],
+                'company_phone' => $validatedData['company_phone'],
                 'job_title' => $validatedData['job_title'],
+                'department' => $validatedData['department'],
+                'address' => $validatedData['address'],
+                'contact_person_name' => $validatedData['contact_person_name'],
+                'contact_person_email' => $validatedData['contact_person_email'],
+                'contact_person_phone' => $validatedData['contact_person_phone'],
+                'job_description' => $validatedData['job_description'],
+                'sector' => $validatedData['sector'],
                 'start_month' => $validatedData['start_month'],
                 'start_year' => $validatedData['start_year'],
                 'end_month' => $validatedData['end_month'] ?? null,
                 'end_year' => $validatedData['end_year'] ?? null,
-                'employment_status' => $validatedData['employment_status'],
+                'employment_type' => $validatedData['employment_type'],
             ], auth()->id());
 
             return redirect()->back()->with('success', 'Employment history added successfully.');
@@ -78,14 +93,21 @@ class EmploymentController extends Controller
         try {
             $validatedData = $request->validate([
                 'company_name' => 'required|string|max:255',
-                'state' => 'required|string|max:255',
-                'country' => 'required|string|max:255',
+                'company_email' => 'required|email|max:255',
+                'company_phone' => 'required|string|max:50',
                 'job_title' => 'required|string|max:255',
+                'department' => 'required|string|max:255',
+                'address' => 'required|string',
+                'contact_person_name' => 'required|string|max:255',
+                'contact_person_email' => 'required|email|max:255',
+                'contact_person_phone' => 'required|string|max:50',
+                'job_description' => 'required|string',
+                'sector' => 'required|string|in:' . implode(',', array_values(AppConstants::SECTOR)),
                 'start_month' => 'required|integer|min:1|max:12',
                 'start_year' => 'required|integer|min:1900|max:' . date('Y'),
                 'end_month' => 'nullable|integer|min:1|max:12',
                 'end_year' => 'nullable|integer|min:1900|max:' . date('Y'),
-                'employment_status' => 'required|string|in:' . implode(',', array_values(AppConstants::EMPLOYMENT_STATUS))
+                'employment_type' => 'required|string|in:' . implode(',', array_values(AppConstants::EMPLOYMENT_TYPE))
             ]);
 
             if (!$this->validateMonthYear($validatedData['start_month'] ?? null, $validatedData['end_month'] ?? null, $validatedData['start_year'], $validatedData['end_year'] ?? null)) {
@@ -94,14 +116,21 @@ class EmploymentController extends Controller
 
             $this->employmentService->updateEmploymentById($id, [
                 'company_name' => $validatedData['company_name'],
-                'state' => $validatedData['state'],
-                'country' => $validatedData['country'],
+                'company_email' => $validatedData['company_email'],
+                'company_phone' => $validatedData['company_phone'],
                 'job_title' => $validatedData['job_title'],
+                'department' => $validatedData['department'],
+                'address' => $validatedData['address'],
+                'contact_person_name' => $validatedData['contact_person_name'],
+                'contact_person_email' => $validatedData['contact_person_email'],
+                'contact_person_phone' => $validatedData['contact_person_phone'],
+                'job_description' => $validatedData['job_description'],
+                'sector' => $validatedData['sector'],
                 'start_month' => $validatedData['start_month'],
                 'start_year' => $validatedData['start_year'],
                 'end_month' => $validatedData['end_month'] ?? null,
                 'end_year' => $validatedData['end_year'] ?? null,
-                'employment_status' => $validatedData['employment_status']
+                'employment_type' => $validatedData['employment_type']
             ], auth()->id());
 
             return redirect()->back()->with('success', 'Employment history updated successfully.');

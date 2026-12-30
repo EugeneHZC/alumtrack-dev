@@ -27,23 +27,56 @@
                     <input type="text" class="form-control" name="company_name" id="company_name" placeholder="Company Name" value="{{ old('company_name') }}" required>
                 </div>
                 <div class="input-group">
-                    <label for="state" class="font-semibold text-slate-500">State</label>
-                    <input type="text" class="form-control" name="state" id="state" placeholder="State" value="{{ old('state') }}" required>
+                    <label for="company_email" class="font-semibold text-slate-500">Company Email</label>
+                    <input type="email" class="form-control" name="company_email" id="company_email" placeholder="Company Email" value="{{ old('company_email') }}" required>
                 </div>
                 <div class="input-group">
-                    <label for="country" class="font-semibold text-slate-500">Country</label>
-                    <input type="text" class="form-control" name="country" id="country" placeholder="Country" value="{{ old('country') }}" required>
+                    <label for="company_phone" class="font-semibold text-slate-500">Company Phone</label>
+                    <input type="tel" class="form-control" name="company_phone" id="company_phone" placeholder="Company Phone" value="{{ old('company_phone') }}" required>
                 </div>
                 <div class="input-group">
                     <label for="job_title" class="font-semibold text-slate-500">Job Title</label>
                     <input type="text" class="form-control" name="job_title" id="job_title" placeholder="Job Title" value="{{ old('job_title') }}" required>
                 </div>
                 <div class="input-group">
-                    <label for="employment_status" class="font-semibold text-slate-500">Employment Status</label>
-                    <select name="employment_status" id="employment_status" class="form-control" required>
-                        <option value="" disabled {{ old('employment_status') ? '' : 'selected' }}>Select Employment Status</option>
-                        @foreach($employmentStatus as $status)
-                            <option value="{{ $status }}" @selected(old('employment_status') === $status)>{{ $status }}</option>
+                    <label for="department" class="font-semibold text-slate-500">Department</label>
+                    <input type="text" class="form-control" name="department" id="department" placeholder="Department" value="{{ old('department') }}" required>
+                </div>
+                <div class="input-group">
+                    <label for="address" class="font-semibold text-slate-500">Work Address</label>
+                    <textarea class="form-control" name="address" id="address" placeholder="Work Address" required>{{ old('address') }}</textarea>
+                </div>
+                <div class="input-group">
+                    <label for="job_description" class="font-semibold text-slate-500">Job Description</label>
+                    <textarea class="form-control" name="job_description" id="job_description" placeholder="Job Description" required>{{ old('job_description') }}</textarea>
+                </div>
+                <div class="input-group">
+                    <label for="contact_person_name" class="font-semibold text-slate-500">Contact Person Name</label>
+                    <input type="text" class="form-control" name="contact_person_name" id="contact_person_name" placeholder="Contact Person Name" value="{{ old('contact_person_name') }}" required>
+                </div>
+                <div class="input-group">
+                    <label for="contact_person_email" class="font-semibold text-slate-500">Contact Person Email</label>
+                    <input type="email" class="form-control" name="contact_person_email" id="contact_person_email" placeholder="Contact Person Email" value="{{ old('contact_person_email') }}" required>
+                </div>
+                <div class="input-group">
+                    <label for="contact_person_phone" class="font-semibold text-slate-500">Contact Person Phone</label>
+                    <input type="tel" class="form-control" name="contact_person_phone" id="contact_person_phone" placeholder="Contact Person Phone" value="{{ old('contact_person_phone') }}" required>
+                </div>
+                <div class="input-group">
+                    <label for="sector" class="font-semibold text-slate-500">Sector</label>
+                    <select name="sector" id="sector" class="form-control" required>
+                        <option value="" disabled {{ old('sector') ? '' : 'selected' }}>Select Sector</option>
+                        @foreach($sectors as $sector)
+                            <option value="{{ $sector }}" @selected(old('sector') === $sector)>{{ $sector }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="employment_type" class="font-semibold text-slate-500">Employment Type</label>
+                    <select name="employment_type" id="employment_type" class="form-control" required>
+                        <option value="" disabled {{ old('employment_type') ? '' : 'selected' }}>Select Employment Type</option>
+                        @foreach($employmentTypes as $employmentType)
+                            <option value="{{ $employmentType }}" @selected(old('employment_type') === $employmentType)>{{ $employmentType }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -87,23 +120,56 @@
                     <input type="text" class="form-control" name="company_name" id="edit-company_name" placeholder="Company Name" required>
                 </div>
                 <div class="input-group">
-                    <label for="edit-state" class="font-semibold text-slate-500">State</label>
-                    <input type="text" class="form-control" name="state" id="edit-state" placeholder="State" required>
+                    <label for="edit-company_email" class="font-semibold text-slate-500">Company Email</label>
+                    <input type="email" class="form-control" name="company_email" id="edit-company_email" placeholder="Company Email" required>
                 </div>
                 <div class="input-group">
-                    <label for="edit-country" class="font-semibold text-slate-500">Country</label>
-                    <input type="text" class="form-control" name="country" id="edit-country" placeholder="Country" required>
+                    <label for="edit-company_phone" class="font-semibold text-slate-500">Company Phone</label>
+                    <input type="tel" class="form-control" name="company_phone" id="edit-company_phone" placeholder="Company Phone" required>
                 </div>
                 <div class="input-group">
                     <label for="edit-job_title" class="font-semibold text-slate-500">Job Title</label>
                     <input type="text" class="form-control" name="job_title" id="edit-job_title" placeholder="Job Title" required>
                 </div>
                 <div class="input-group">
-                    <label for="edit-employment_status" class="font-semibold text-slate-500">Employment Status</label>
-                    <select name="employment_status" id="edit-employment_status" class="form-control" required>
-                        <option value="" disabled>Select Employment Status</option>
-                        @foreach($employmentStatus as $status)
-                            <option value="{{ $status }}">{{ $status }}</option>
+                    <label for="edit-department" class="font-semibold text-slate-500">Department</label>
+                    <input type="text" class="form-control" name="department" id="edit-department" placeholder="Department" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-address" class="font-semibold text-slate-500">Work Address</label>
+                    <textarea class="form-control" name="address" id="edit-address" placeholder="Work Address" required></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="edit-job_description" class="font-semibold text-slate-500">Job Description</label>
+                    <textarea class="form-control" name="job_description" id="edit-job_description" placeholder="Job Description" required></textarea>
+                </div>
+                <div class="input-group">
+                    <label for="edit-contact_person_name" class="font-semibold text-slate-500">Contact Person Name</label>
+                    <input type="text" class="form-control" name="contact_person_name" id="edit-contact_person_name" placeholder="Contact Person Name" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-contact_person_email" class="font-semibold text-slate-500">Contact Person Email</label>
+                    <input type="email" class="form-control" name="contact_person_email" id="edit-contact_person_email" placeholder="Contact Person Email" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-contact_person_phone" class="font-semibold text-slate-500">Contact Person Phone</label>
+                    <input type="tel" class="form-control" name="contact_person_phone" id="edit-contact_person_phone" placeholder="Contact Person Phone" required>
+                </div>
+                <div class="input-group">
+                    <label for="edit-sector" class="font-semibold text-slate-500">Sector</label>
+                    <select name="sector" id="edit-sector" class="form-control" required>
+                        <option value="" disabled>Select Sector</option>
+                        @foreach($sectors as $sector)
+                            <option value="{{ $sector }}">{{ $sector }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="edit-employment_type" class="font-semibold text-slate-500">Employment Type</label>
+                    <select name="employment_type" id="edit-employment_type" class="form-control" required>
+                        <option value="" disabled>Select Employment Type</option>
+                        @foreach($employmentTypes as $employmentType)
+                            <option value="{{ $employmentType }}">{{ $employmentType }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -163,30 +229,50 @@
                 <thead>
                     <tr class="border-b border-slate-100 text-slate-500 tracking-wide text-left">
                         <th class="pb-3">Company</th>
-                        <th class="pb-3">Job Title</th>
+                        <th class="pb-3">Job Details</th>
+                        <th class="pb-3">Contact Person</th>
+                        <th class="pb-3">Address</th>
+                        <th class="pb-3">Sector</th>
                         <th class="pb-3 text-center">Duration</th>
-                        <th class="pb-3 text-center">Employment Status</th>
+                        <th class="pb-3 text-center">Employment Type</th>
                         <th class="pb-3 text-center">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @foreach ($employments as $employment)
                         <tr>
-                            <td class="py-4 font-semibold">{{ $employment->company_name }}</td>
-                            <td class="py-4">{{ $employment->job_title }}</td>
+                            <td class="py-4">
+                                <p class="font-semibold">{{ $employment->company_name }}</p>
+                                <p>{{ $employment->company_email }}</p>
+                                <p>{{ $employment->company_phone }}</p>
+                            </td>
+                            <td class="py-4">
+                                <p class="font-semibold">{{ $employment->job_title }} ({{ $employment->department }})</p>
+                                <p>{{ $employment->job_description }}</p>
+                            </td>
+                            <td class="py-4">
+                                <p class="font-semibold">{{ $employment->contact_person_name }}</p>
+                                <p>{{ $employment->contact_person_email }}</p>
+                                <p>{{ $employment->contact_person_phone }}</p>
+                            </td>
+                            <td class="py-4">{{ $employment->address }}</td>
+                            <td class="py-4">{{ $employment->sector }}</td>
                             <td class="py-4 text-center">
                                 {{ date('M', mktime(0, 0, 0, $employment->start_month)) }}
                                 {{ $employment->start_year }} -
                                 {{ $employment->end_month ? date('M', mktime(0, 0, 0, $employment->end_month)) : 'Current' }}
                                 {{ $employment->end_year ?? '' }}
                             </td>
-                            <td class="py-4 text-center">{{ $employment->employment_status }}</td>
+                            <td class="py-4 text-center">{{ $employment->employment_type }}</td>
                             <td class="py-4 text-center text-slate-600">
                                 <div class="flex justify-evenly items-center">
                                     <button type="button" class="edit-employment-button cursor-pointer" data-employment-id="{{ $employment->id }}" data-company-name="{{ $employment->company_name }}"
-                                        data-state="{{ $employment->state }}" data-country="{{ $employment->country }}" data-job-title="{{ $employment->job_title }}"
-                                        data-employment-status="{{ $employment->employment_status }}" data-start-month="{{ $employment->start_month }}" data-start-year="{{ $employment->start_year }}"
-                                        data-end-month="{{ $employment->end_month }}" data-end-year="{{ $employment->end_year }}"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        data-company-email="{{ $employment->company_email }}" data-company-phone="{{ $employment->company_phone }}" data-job-title="{{ $employment->job_title }}"
+                                        data-department="{{ $employment->department }}" data-address="{{ $employment->address }}" data-job-description="{{ $employment->job_description }}"
+                                        data-contact-person-name="{{ $employment->contact_person_name }}" data-contact-person-email="{{ $employment->contact_person_email }}"
+                                        data-contact-person-phone="{{ $employment->contact_person_phone }}" data-sector="{{ $employment->sector }}" data-employment-type="{{ $employment->employment_type }}"
+                                        data-start-month="{{ $employment->start_month }}" data-start-year="{{ $employment->start_year }}" data-end-month="{{ $employment->end_month }}"
+                                        data-end-year="{{ $employment->end_year }}"><i class="fa-solid fa-pen-to-square"></i></button>
                                     <button type="button" class="delete-employment-button cursor-pointer" data-employment-id="{{ $employment->id }}"
                                         aria-label="Delete {{ $employment->company_name }} employment record"><i class="fa-solid fa-trash"></i></button>
                                 </div>
@@ -204,6 +290,7 @@
         $(document).ready(function () {
             $('#start_year, #end_year').mask('0000');
             $('#start_month, #end_month').mask('00');
+            $('#company_phone, #edit-company_phone').mask('000-00000000');
 
             $('#add-employment-button').click(function () {
                 document.getElementById('add-employment-modal').showModal();
@@ -216,10 +303,17 @@
             $('.edit-employment-button').click(function () {
                 const data = $(this).data();
                 $('#edit-company_name').val(data.companyName);
-                $('#edit-state').val(data.state);
-                $('#edit-country').val(data.country);
+                $('#edit-company_email').val(data.companyEmail);
+                $('#edit-company_phone').val(data.companyPhone);
                 $('#edit-job_title').val(data.jobTitle);
-                $('#edit-employment_status').val(data.employmentStatus);
+                $('#edit-department').val(data.department);
+                $('#edit-address').val(data.address);
+                $('#edit-job_description').val(data.jobDescription);
+                $('#edit-contact_person_name').val(data.contactPersonName);
+                $('#edit-contact_person_email').val(data.contactPersonEmail);
+                $('#edit-contact_person_phone').val(data.contactPersonPhone);
+                $('#edit-sector').val(data.sector);
+                $('#edit-employment_type').val(data.employmentType);
                 $('#edit-start_month').val(data.startMonth);
                 $('#edit-start_year').val(data.startYear);
                 $('#edit-end_month').val(data.endMonth);
